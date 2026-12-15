@@ -29,6 +29,8 @@ import {
 } from "react-icons/si";
 import { links, projects, Project, skillGroups } from "@/lib/portfolio-data";
 import styles from "./portfolio.module.scss";
+import PixelSnow from "./PixelSnow";
+import PortfolioLoader from "./portfolio-loader";
 import ScrollStack, { ScrollStackItem } from "./scroll-stack";
 import TechText from "./tech-text";
 import FolderFloat from "./folder-float";
@@ -174,11 +176,11 @@ export default function Portfolio() {
   const lenisInstance = useRef<import("lenis").default | null>(null);
   const [loading, setLoading] = useState(true);
   const [themeMode, setThemeMode] = useState<ThemeMode>("system");
-  const [systemPrefersLight, setSystemPrefersLight] = useState(false);
+  const [systemPrefersLight, setSystemPrefersLight] = useState<boolean | null>(null);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const lightTheme = themeMode === "light" || (themeMode === "system" && systemPrefersLight);
+  const lightTheme = themeMode === "light" || (themeMode === "system" && systemPrefersLight === true);
 
   useLayoutEffect(() => {
     try {
@@ -194,9 +196,10 @@ export default function Portfolio() {
   }, []);
 
   useLayoutEffect(() => {
+    if (systemPrefersLight === null) return;
     document.documentElement.dataset.portfolioTheme = lightTheme ? "light" : "dark";
     document.documentElement.style.colorScheme = lightTheme ? "light" : "dark";
-  }, [lightTheme]);
+  }, [lightTheme, systemPrefersLight]);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-color-scheme: light)");
@@ -301,11 +304,16 @@ export default function Portfolio() {
       });
     }
 
-    if (preloader.current && !reduceMotion) {
-      gsap.to(preloader.current, { yPercent: -105, duration: 0.85, delay: 0.65, ease: "power4.inOut", onComplete: () => setLoading(false) });
-    } else {
-      setLoading(false);
-    }
+    const loaderExit = preloader.current && !reduceMotion
+      ? gsap.to(preloader.current, {
+          yPercent: -100,
+          delay: 0.85,
+          duration: 0.55,
+          ease: "power3.inOut",
+          onComplete: () => setLoading(false),
+        })
+      : null;
+    if (!loaderExit) setLoading(false);
 
     if (root.current && !reduceMotion) {
       ctx = gsap.context(() => {
@@ -330,6 +338,7 @@ export default function Portfolio() {
     }
 
     return () => {
+      loaderExit?.kill();
       ctx?.revert();
       ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
       if (raf) gsap.ticker.remove(raf);
@@ -357,24 +366,27 @@ export default function Portfolio() {
   }, [selectedProject]);
 
   return (
-    <div id="top" className={`${styles.site} ${lightTheme ? styles.lightTheme : ""}`} data-theme={lightTheme ? "light" : "dark"} style={{ colorScheme: lightTheme ? "light" : "dark" }} ref={root} onClick={handleInPageNavigation}>
-      <div className={styles.noise} aria-hidden="true" />
-      <div className={styles.backgroundGrid} aria-hidden="true">
-        <span className={styles.gridPatchOne} />
-        <span className={styles.gridPatchTwo} />
-        <span className={styles.gridPatchThree} />
-        <span className={styles.gridPatchFour} />
-        <span className={styles.gridPatchFive} />
-      </div>
+    <div id="top" className={`${styles.site} ${lightTheme ? styles.lightTheme : ""}`} data-theme={lightTheme ? "light" : "dark"} ref={root} onClick={handleInPageNavigation}>
+      <PixelSnow
+        className={styles.snowBackground}
+        aria-hidden="true"
+        color={lightTheme ? "#314e68" : "#91aac2"}
+        variant="snowflake"
+        density={0.25}
+        speed={1}
+        wind={0.25}
+        flakeSize={0.85}
+        pixelSize={3}
+        glow={0.18}
+        opacity={lightTheme ? 0.64 : 0.52}
+        mouseInteraction
+        lightMode={lightTheme}
+      />
       <Cursor />
-      {loading && <div ref={preloader} className={styles.preloader} aria-label="Loading portfolio">
-          <span className={styles.preloaderMark}>DS<span>.</span></span>
-          <div className={styles.bootText}><span>BOOT / PORTFOLIO</span><p>INITIALIZING MERN ENVIRONMENT<span>…</span></p><p>COMPILING LLM MODULES<span>…</span></p><div><i /></div></div>
-          <span className={styles.bootIndex}>SYS 001 · READY</span>
-        </div>}
+      {loading && <PortfolioLoader ref={preloader} />}
 
       <header className={styles.nav}>
-        <a href="#top" className={styles.wordmark} aria-label="Deepanshu Sharma home">D<span>/</span>S</a>
+        <a href="#top" className={styles.wordmark} aria-label="Deepanshu Sharma home" />
         <nav id="primary-navigation" className={styles.navLinks} data-open={mobileNavOpen} aria-label="Main navigation" onClick={() => setMobileNavOpen(false)}>
           <a href="#work">Projects <span>01</span></a>
           <a href="#capabilities">Skills <span>02</span></a>
@@ -418,6 +430,7 @@ export default function Portfolio() {
                 <TechText
                   className={styles.heroTechCanvas}
                   text="Deepanshu"
+                  sweep={!lightTheme}
                   fontWeight={600}
                   fontSize={150}
                   letterSpacing={-0.095}
@@ -439,6 +452,7 @@ export default function Portfolio() {
                 <TechText
                   className={styles.heroTechCanvas}
                   text="Sharma."
+                  sweep={!lightTheme}
                   fontWeight={600}
                   fontSize={150}
                   letterSpacing={-0.095}
@@ -465,7 +479,6 @@ export default function Portfolio() {
             <div className={styles.heroProof}><svg className={styles.locationIcon} viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" fill="none" stroke="currentColor" strokeWidth="1.6"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg><span>DELHI NCR</span></div>
           </div>
           <div className={styles.heroVisual} aria-label="Decorative dithered image effect">
-            <div className={styles.visualGrid} aria-hidden="true" />
             <div className={styles.orbWrap}>
               <DitherVeil
                 className={styles.ditherVeil}
