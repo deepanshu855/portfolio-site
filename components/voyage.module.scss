@@ -1,0 +1,89 @@
+@use "../app/variables" as *;
+
+.spread {
+  --paper: #f5ead1;
+  --print: #192f32;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--print);
+  background: var(--paper);
+}
+.spread::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background: url("/images/grand-line-chart.webp") center / cover;
+  opacity: .12;
+  pointer-events: none;
+}
+.spreadInner { width: min(1660px, 100%); margin: auto; display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1.5fr); align-items: center; padding: clamp(26px, 3vw, 58px) 0 16px clamp(24px, 5.5vw, 95px); }
+.intro { position: relative; z-index: 2; padding-block: 14px; }
+.kicker, .availability, .island small { font: 600 11px/1.5 $font-mono; }
+.kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 24px; color: #843c2d; letter-spacing: .14em; }
+.kicker svg { width: 20px; height: 20px; }
+.intro h1 { font: 700 clamp(64px, 6.45vw, 114px)/.87 Georgia, serif; letter-spacing: -.083em; margin: 0 0 22px; }
+.intro h1 em { display: inline-block; color: #ab3e2e; font-weight: 500; }
+.role { margin: 0 0 9px; font: 700 clamp(15px, 1.25vw, 21px)/1.35 $font-body; letter-spacing: -.035em; }
+.bio { max-width: 41ch; margin: 0; font: 16px/1.62 $font-body; color: #3c4b46; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
+.actions a, .navigator button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 12px 17px; border: 1px solid #1f3f40; border-radius: 3px; background: #1f3f40; color: #fff4d8; font: 600 13px $font-body; cursor: pointer; }
+.actions a:last-child { background: #f9f0dd; color: #253c39; border-color: #aea183; }
+.actions a:hover, .navigator button:hover { box-shadow: 2px 3px 0 #84613a50; }
+.availability { display: flex; gap: 7px; align-items: center; color: #4c594f; font-size: 10px; margin: 15px 0 0; }
+.availability i { width: 6px; height: 6px; border-radius: 50%; background: #497952; }
+.chart { container-type: inline-size; position: relative; isolation: isolate; width: 100%; aspect-ratio: 1.5; }
+.ocean { object-fit: fill; z-index: -1; mask-image: linear-gradient(90deg, transparent, black 9%, black 98%, transparent), linear-gradient(0deg, transparent, black 8%, black 94%, transparent); mask-composite: intersect; }
+.route { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 3.5; stroke-dasharray: 12 9; stroke-linecap: round; pointer-events: none; }
+.vessel { position: absolute; width: 14%; transform: translate(-50%, -94%) scaleX(var(--heading, 1)); pointer-events: none; }
+.vessel::before { position: absolute; content: ""; bottom: -3%; left: 12%; width: 80%; height: 16%; border: 2px solid #fff5d8aa; border-radius: 50%; background: #557d754d; }
+.merry { display: block; position: relative; width: 100%; height: auto; animation: afloat 3.4s ease-in-out infinite alternate; transform-origin: 50% 85%; }
+@keyframes afloat { from { transform: translate(-3px, 1px) rotate(-4deg); } to { transform: translate(3px, -4px) rotate(3deg); } }
+.island { position: absolute; display: grid; justify-items: center; align-content: center; min-height: 44px; width: max-content; padding: 4px 13px; transform: translate(-50%, -8%); border: 1px solid #735e40; outline: 2px solid #f6e6b9; background: #fbefd3; color: #272f28; border-radius: 2px; box-shadow: 2px 3px 0 #5b51387a; text-align: center; transition: background .18s, scale .18s; }
+.island::before { content: ""; position: absolute; bottom: 100%; left: calc(50% - 1px); width: 1px; height: 12px; background: #5a513d; }
+.island small { font-size: clamp(8px, .65vw, 11px); letter-spacing: .12em; text-transform: uppercase; color: #85502d; }
+.island b { font: 700 clamp(14px, 1.25vw, 23px)/1.15 Georgia, serif; }
+.island:hover, .island[data-current=true] { background: #fff9e7; outline-color: #ad4434; }
+.spread :focus-visible { outline: 3px solid #963a28; outline-offset: 4px; }
+.navigator { display: flex; align-items: center; gap: 14px; margin: 4px auto 24px; width: min(1440px, 89%); border-top: 3px double #998b6a; padding-top: 18px; }
+.navigator img { border-radius: 50%; border: 2px solid #9b794e; }
+.navigator strong { font: italic bold 22px/1.2 Georgia, serif; }
+.navigator p { margin: 4px 0 0; font: 14px/1.4 $font-body; color: #4d564b; }
+.navigator button { margin-left: auto; color: #fff8de; background: #a53d2e; border-color: #853529; gap: 15px; }
+.keepsake { width: min(32vw, 320px); height: 235px; position: relative; flex: none; }
+.harbour { max-width: 600px; }
+.returnMap { display: inline-block; margin-top: 18px; font: 13px $font-mono; border-bottom: 1px solid currentColor; }
+@media (max-width: 900px) and (min-width: 761px) { .bio { font-size: 14px; } .intro h1 { font-size: 68px; } .spreadInner { padding-left: 3vw; } }
+@media (max-width: 760px) {
+  .spreadInner { grid-template-columns: 1fr; padding: 24px 0 0; }
+  .intro { padding: 0 22px; }
+  .intro h1 { font-size: clamp(49px, 10.8vw, 80px); line-height: .98; margin-bottom: 13px; }
+  .intro h1 br { display: none; }
+  .intro h1 em { margin-left: .15em; }
+  .kicker { margin-bottom: 12px; font-size: 10px; }
+  .bio { font-size: 14px; max-width: 52ch; }
+  .actions { margin-top: 14px; }
+  .availability { margin-top: 9px; }
+  .chart { margin: 10px 0 0; aspect-ratio: 1.34; }
+  .island { min-height: 40px; padding: 2px 7px; }
+  .island small { letter-spacing: .06em; font-size: 8px; }
+  .island b { font-size: 14px; }
+  .navigator { width: calc(100% - 36px); display: grid; grid-template-columns: 42px 1fr; gap: 6px 10px; margin: 12px auto 20px; padding-top: 12px; }
+  .navigator img { width: 42px; height: 42px; }
+  .navigator strong { font-size: 18px; }
+  .navigator p { font-size: 13px; }
+  .navigator button { grid-column: 2; margin: 4px 0 0; justify-self: start; padding: 9px 12px; }
+  .keepsake { width: 180px; height: 155px; }
+}
+@media (prefers-reduced-motion: reduce) { .merry { animation: none; } }
+.chartLink { display: inline-flex; align-items: center; gap: 7px; font: 12px/1.5 $font-mono; color: var(--text-soft); margin-left: auto; white-space: nowrap; }
+.islandHeading { gap: 16px; }
+.islandHeading::before { content: ""; flex: none; align-self: center; width: clamp(58px, 7vw, 95px); aspect-ratio: 1; border: 4px solid #f0dfb9; outline: 1px dashed #a38e69; border-radius: 50%; background: url("/images/voyage-atlas.webp") 0 0 / 220% 220%; }
+section[id="capabilities"] .islandHeading::before { background-position: 100% 0; }
+section[id="background"] .islandHeading::before { background-position: 0 100%; }
+.miniChart { width: 100%; height: 56px; margin: 0 0 10px; overflow: hidden; background: url("/images/voyage-atlas.webp") center / 100% 100%; border: 1px solid #bda67c; position: relative; }
+.miniChart img { position: absolute; transform: translate(-50%, -80%); border: none; border-radius: 0; width: 27px; height: 27px; object-fit: contain; transition: left .8s, top .8s; }
+.island::after { content: ""; position: absolute; left: 50%; width: 32cqw; height: 17cqw; transform: translateX(-50%); bottom: 95%; }
+@media (max-width: 760px) { .islandHeading::before { display: none; } .chartLink { margin-top: 12px; } .miniChart { display: none; } }
+@media (prefers-reduced-motion: reduce) { .miniChart img { transition: none; } }

@@ -3,8 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -29,26 +28,12 @@ import {
 } from "react-icons/si";
 import { links, projects, Project, skillGroups } from "@/lib/portfolio-data";
 import styles from "./portfolio.module.scss";
-import PixelSnow from "./PixelSnow";
+import atlas from "./voyage.module.scss";
+import log from "./crew-log.module.scss";
+import { FiCompass, FiArrowUpRight, FiDownload } from "react-icons/fi";
 import PortfolioLoader from "./portfolio-loader";
-import ScrollStack, { ScrollStackItem } from "./scroll-stack";
-import TechText from "./tech-text";
-import FolderFloat from "./folder-float";
 import LogoLoop from "./logo-loop";
-
-type ThemeMode = "system" | "light" | "dark";
-
-const skillMarks: Record<string, { mark: string; color: string }> = {
-  Java: { mark: "J", color: "#f89820" }, "JavaScript (ES6+)": { mark: "JS", color: "#f0db4f" }, TypeScript: { mark: "TS", color: "#5ca5ec" }, Python: { mark: "Py", color: "#4b8bbe" },
-  "React.js": { mark: "⚛", color: "#61dafb" }, "Next.js": { mark: "N", color: "#f5f5f5" }, "Redux Toolkit": { mark: "R", color: "#a78bfa" }, "Context API": { mark: "C", color: "#61dafb" },
-  "Tailwind CSS": { mark: "≈", color: "#55c6d9" }, Sass: { mark: "S", color: "#e58ab2" }, "Node.js": { mark: "JS", color: "#8cc84b" }, "Express.js": { mark: "Ex", color: "#eeeeee" },
-  "REST APIs": { mark: "⇄", color: "#93a5ff" }, JWT: { mark: "JWT", color: "#d0aaff" }, "Socket.IO (WebSockets)": { mark: "◉", color: "#eeeeee" }, Redis: { mark: "◆", color: "#ff625e" }, Microservices: { mark: "μ", color: "#91a5ff" },
-  MongoDB: { mark: "M", color: "#58bd83" }, MySQL: { mark: "▤", color: "#4c9bd6" }, "Generative AI": { mark: "✳", color: "#bd9cff" }, "LLM Integration": { mark: "LLM", color: "#bd9cff" },
-  LangChain: { mark: "LC", color: "#82d5a6" }, LangGraph: { mark: "LG", color: "#82d5a6" }, "Mistral AI": { mark: "M", color: "#ff9b62" }, "AI Agents": { mark: "✧", color: "#bd9cff" }, RAG: { mark: "⌕", color: "#bd9cff" }, "Prompt Engineering": { mark: "⌘", color: "#bd9cff" },
-  "AWS (ECS, ECR, S3)": { mark: "☁", color: "#ffb84d" }, Docker: { mark: "▰", color: "#63b9ec" }, "Docker Compose": { mark: "▰", color: "#63b9ec" }, Kubernetes: { mark: "⎈", color: "#6c9eff" }, Skaffold: { mark: "S", color: "#fc6d74" }, "CI/CD": { mark: "↗", color: "#a8d88a" },
-  Git: { mark: "G", color: "#f05032" }, GitHub: { mark: "GH", color: "#f5f5f5" }, Postman: { mark: "P", color: "#ff6c37" }, Figma: { mark: "◉", color: "#f58b72" }, Warp: { mark: ">_", color: "#d3a8ff" },
-  "Data Structures and Algorithms": { mark: "⌘", color: "#f2c76e" }, OOP: { mark: "◫", color: "#f2c76e" }, "System Design Basics": { mark: "SD", color: "#f2c76e" }, "Microservices Architecture": { mark: "μ", color: "#91a5ff" },
-};
+import Merry, { harbors, type MerryVoyage } from "./merry-voyage";
 
 const skillLogos = [
   { node: <SiReact />, title: "React", href: "https://react.dev", hoverColor: "#61dafb" },
@@ -71,14 +56,6 @@ const skillLogos = [
   { node: <SiPostman />, title: "Postman", href: "https://www.postman.com", hoverColor: "#ff6c37" },
 ];
 
-function SkillIcon({ skill }: { skill: string }) {
-  const icon = skillMarks[skill] ?? { mark: "•", color: "#88f0dc" };
-  return <span className={styles.skillItem}>
-    <span className={styles.skillIcon} style={{ "--skill-color": icon.color } as React.CSSProperties} aria-hidden="true">{icon.mark}</span>
-    <span>{skill}</span>
-  </span>;
-}
-
 type ContactIconName = "linkedin" | "github" | "leetcode" | "phone" | "download";
 
 function ContactIcon({ name }: { name: ContactIconName }) {
@@ -97,10 +74,24 @@ function ContactIcon({ name }: { name: ContactIconName }) {
   return <svg className={styles.linkIcon} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
-const DitherVeil = dynamic(() => import("./dither-veil"), {
+const HeroScene = dynamic(() => import("./hero-scene"), {
   ssr: false,
-  loading: () => <div className={styles.orbFallback} aria-hidden="true" />,
 });
+
+const crewPortraits: Record<string, string> = {
+  banao: "/images/crew-luffy.webp",
+  veritasai: "/images/crew-zoro.webp",
+  moodify: "/images/crew-brook.webp",
+  snitch: "/images/crew-sanji.webp",
+  knit: "/images/crew-franky.webp",
+};
+
+const tourStops = [
+  { id: "work", island: "Water Seven", x: 25, y: 41, portX: 37, portY: 42, title: "Projects", note: "Start with Banão. Deepanshu built a tool that turns a prompt into a working React app. Open the case study to see how each preview runs in its own sandbox." },
+  { id: "capabilities", island: "Egghead", x: 74, y: 40, portX: 60, portY: 39, title: "Technical skills", note: "Looking for a stack match? Find React and TypeScript under Frontend and Languages, then check Backend and AI / GenAI for the systems behind the interface." },
+  { id: "background", island: "Ohara", x: 25, y: 87, portX: 49, portY: 73, title: "Education", note: "Deepanshu is a final-year computer science student at SRM University, Sonipat. His CGPA is 9.25 out of 10, and he topped his semester twice." },
+  { id: "contact", island: "Dawn Island", x: 76, y: 86, portX: 58, portY: 88, title: "Contact", note: "End of the route! Deepanshu is seeking full-stack and generative AI internships and placement roles. Email him directly or take a copy of his résumé." },
+] as const;
 
 function ProjectArtwork({ kind }: { kind: Project["kind"] }) {
   return (
@@ -144,122 +135,70 @@ function ProjectArtwork({ kind }: { kind: Project["kind"] }) {
   );
 }
 
-function Cursor() {
-  const cursor = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const finePointer = window.matchMedia("(pointer: fine)").matches;
-    if (!finePointer || !cursor.current) return;
-    const node = cursor.current;
-    const move = (event: MouseEvent) => gsap.to(node, { x: event.clientX, y: event.clientY, duration: 0.18, ease: "power2.out", overwrite: true });
-    const over = () => node.classList.add(styles.cursorActive);
-    const out = () => node.classList.remove(styles.cursorActive);
-    window.addEventListener("mousemove", move);
-    document.querySelectorAll("a, button, [data-cursor]").forEach((target) => {
-      target.addEventListener("mouseenter", over);
-      target.addEventListener("mouseleave", out);
-    });
-    return () => {
-      window.removeEventListener("mousemove", move);
-      document.querySelectorAll("a, button, [data-cursor]").forEach((target) => {
-        target.removeEventListener("mouseenter", over);
-        target.removeEventListener("mouseleave", out);
-      });
-    };
-  }, []);
-  return <div className={styles.cursor} ref={cursor} aria-hidden="true" />;
-}
-
 export default function Portfolio() {
   const root = useRef<HTMLDivElement>(null);
+  const spread = useRef<HTMLElement>(null);
+  const [pastChart, setPastChart] = useState(false);
+  useEffect(() => {
+    const element = spread.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setPastChart(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const preloader = useRef<HTMLDivElement>(null);
-  const themeButton = useRef<HTMLButtonElement>(null);
   const lenisInstance = useRef<import("lenis").default | null>(null);
   const [loading, setLoading] = useState(true);
-  const [themeMode, setThemeMode] = useState<ThemeMode>("system");
-  const [systemPrefersLight, setSystemPrefersLight] = useState<boolean | null>(null);
-  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const lightTheme = themeMode === "light" || (themeMode === "system" && systemPrefersLight === true);
-
-  useLayoutEffect(() => {
-    try {
-      const savedMode = window.localStorage.getItem("portfolio-theme");
-      if (savedMode === "light" || savedMode === "dark" || savedMode === "system") {
-        setThemeMode(savedMode);
-      }
-    } catch {
-      // Keep the system default when browser storage is unavailable.
-    }
-    const preference = window.matchMedia("(prefers-color-scheme: light)");
-    setSystemPrefersLight(preference.matches);
-  }, []);
-
-  useLayoutEffect(() => {
-    if (systemPrefersLight === null) return;
-    document.documentElement.dataset.portfolioTheme = lightTheme ? "light" : "dark";
-    document.documentElement.style.colorScheme = lightTheme ? "light" : "dark";
-  }, [lightTheme, systemPrefersLight]);
+  const [tourStep, setTourStep] = useState<number | null>(null);
+  const [port, setPort] = useState<number | null>(null);
+  const [underway, setUnderway] = useState<number | null>(null);
+  const merry = useRef<MerryVoyage>(null);
+  const tourHeading = useRef<HTMLHeadingElement>(null);
+  const tourLauncher = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const preference = window.matchMedia("(prefers-color-scheme: light)");
-    const updatePreference = () => setSystemPrefersLight(preference.matches);
-    preference.addEventListener("change", updatePreference);
-    return () => preference.removeEventListener("change", updatePreference);
-  }, []);
-
-  function selectTheme(mode: ThemeMode) {
-    try {
-      window.localStorage.setItem("portfolio-theme", mode);
-    } catch {
-      // Theme selection still works for the current page without storage.
+    if (tourStep === null && underway === null) return;
+    tourHeading.current?.focus({ preventScroll: true });
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") closeTour();
     }
-    if (mode === themeMode) {
-      setThemeMenuOpen(false);
-      return;
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [tourStep, underway]);
+
+  function closeTour() {
+    merry.current?.cancel();
+    setUnderway(null);
+    setTourStep(null);
+    if (tourStep !== null) {
+      document.getElementById(tourStops[tourStep].id)?.querySelector("h2")?.focus({ preventScroll: true });
+    } else {
+      tourLauncher.current?.focus({ preventScroll: true });
     }
+  }
 
-    const transitionDocument = document as Document & {
-      startViewTransition?: (update: () => void) => { finished: Promise<void> };
-    };
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const startViewTransition = transitionDocument.startViewTransition;
-
-    if (!startViewTransition || reduceMotion) {
-      setThemeMode(mode);
-      setThemeMenuOpen(false);
-      return;
+  function sailTo(index: number) {
+    setTourStep(null);
+    setUnderway(index);
+    setPort(index);
+    const stop = tourStops[index];
+    const map = document.getElementById("voyage-map")!;
+    const bounds = map.getBoundingClientRect();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        (bounds.top < 70 || bounds.bottom > window.innerHeight)) {
+      const offset = -Math.max(70, (window.innerHeight - bounds.height) / 2);
+      if (lenisInstance.current) lenisInstance.current.scrollTo(map, { offset, immediate: true });
+      else window.scrollTo({ top: window.scrollY + bounds.top + offset, behavior: "instant" });
     }
-
-    const bounds = themeButton.current?.getBoundingClientRect();
-    const originX = bounds ? bounds.left + bounds.width / 2 : window.innerWidth / 2;
-    const originY = bounds ? bounds.top + bounds.height / 2 : 0;
-    const farX = Math.max(originX, window.innerWidth - originX);
-    const farY = Math.max(originY, window.innerHeight - originY);
-    const html = document.documentElement;
-    html.style.setProperty("--theme-reveal-x", `${originX}px`);
-    html.style.setProperty("--theme-reveal-y", `${originY}px`);
-    html.style.setProperty("--theme-reveal-radius", `${Math.ceil(Math.hypot(farX, farY))}px`);
-
-    const clearRevealOrigin = () => {
-      html.style.removeProperty("--theme-reveal-x");
-      html.style.removeProperty("--theme-reveal-y");
-      html.style.removeProperty("--theme-reveal-radius");
-    };
-
-    try {
-      const transition = startViewTransition.call(transitionDocument, () => {
-        flushSync(() => {
-          setThemeMode(mode);
-          setThemeMenuOpen(false);
-        });
-      });
-      transition.finished.then(clearRevealOrigin, clearRevealOrigin);
-    } catch {
-      clearRevealOrigin();
-      setThemeMode(mode);
-      setThemeMenuOpen(false);
-    }
+    merry.current?.sail(stop.id, () => {
+      setUnderway(null);
+      navigateTo("#" + stop.id);
+      setTourStep(index);
+    });
   }
 
   function handleInPageNavigation(event: React.MouseEvent<HTMLDivElement>) {
@@ -268,10 +207,19 @@ export default function Portfolio() {
     const anchor = source.closest<HTMLAnchorElement>('a[href^="#"]');
     const hash = anchor?.getAttribute("href");
     if (!hash || hash === "#") return;
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    merry.current?.cancel();
+    setUnderway(null);
+    setPort(null);
+    setTourStep(null);
+    navigateTo(hash);
+  }
+
+  function navigateTo(hash: string) {
     const destination = document.querySelector<HTMLElement>(hash);
     if (!destination) return;
 
-    event.preventDefault();
     window.history.replaceState(null, "", hash);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (lenisInstance.current && !reducedMotion) {
@@ -317,14 +265,6 @@ export default function Portfolio() {
 
     if (root.current && !reduceMotion) {
       ctx = gsap.context(() => {
-        const heroVisual = root.current?.querySelector<HTMLElement>(`.${styles.heroVisual}`);
-        if (heroVisual) {
-          gsap.to(heroVisual, {
-            yPercent: 10,
-            ease: "none",
-            scrollTrigger: { trigger: `.${styles.hero}`, start: "top top", end: "bottom top", scrub: true },
-          });
-        }
         gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
           gsap.fromTo(element, { autoAlpha: 0, y: 24 }, {
             autoAlpha: 1,
@@ -366,31 +306,15 @@ export default function Portfolio() {
   }, [selectedProject]);
 
   return (
-    <div id="top" className={`${styles.site} ${lightTheme ? styles.lightTheme : ""}`} data-theme={lightTheme ? "light" : "dark"} ref={root} onClick={handleInPageNavigation}>
-      <PixelSnow
-        className={styles.snowBackground}
-        aria-hidden="true"
-        color={lightTheme ? "#314e68" : "#91aac2"}
-        variant="snowflake"
-        density={0.25}
-        speed={1}
-        wind={0.25}
-        flakeSize={0.85}
-        pixelSize={3}
-        glow={0.18}
-        opacity={lightTheme ? 0.64 : 0.52}
-        mouseInteraction
-        lightMode={lightTheme}
-      />
-      <Cursor />
+    <div id="top" className={`${styles.site} ${styles.lightTheme} ${log.logbook}`} data-theme="light" ref={root} onClick={handleInPageNavigation}>
       {loading && <PortfolioLoader ref={preloader} />}
 
       <header className={styles.nav}>
-        <a href="#top" className={styles.wordmark} aria-label="Deepanshu Sharma home" />
+        <a href="#top" className={styles.logBrand} aria-label="Deepanshu Sharma home"><Image src="/images/gum-gum.webp" width={36} height={40} alt="" /> Deepanshu Sharma</a>
         <nav id="primary-navigation" className={styles.navLinks} data-open={mobileNavOpen} aria-label="Main navigation" onClick={() => setMobileNavOpen(false)}>
           <a href="#work">Projects <span>01</span></a>
           <a href="#capabilities">Skills <span>02</span></a>
-          <a href="#background">Background <span>03</span></a>
+          <a href="#background">Education <span>03</span></a>
           <a href="#contact">Contact <span>04</span></a>
         </nav>
         <button
@@ -405,230 +329,132 @@ export default function Portfolio() {
             {mobileNavOpen ? "×" : <><i /><i /><i /></>}
           </span>
         </button>
-        <div className={styles.themeSwitcher} data-open={themeMenuOpen} onMouseEnter={() => setThemeMenuOpen(true)} onMouseLeave={() => setThemeMenuOpen(false)}>
-          <button ref={themeButton} type="button" className={styles.navContact} onClick={() => setThemeMenuOpen((open) => !open)} aria-label={`Choose theme, currently ${themeMode}`} aria-haspopup="menu" aria-expanded={themeMenuOpen}>
-            <span className={styles.themeIcon} aria-hidden="true">{themeMode === "system" ? "◐" : lightTheme ? "☼" : "☾"}</span>
-          </button>
-          <div className={styles.themeOptions} role="menu" aria-label="Choose color theme">
-            {(["light", "dark", "system"] as const).map((mode) => (
-              <button key={mode} type="button" role="menuitemradio" aria-checked={themeMode === mode} onClick={() => selectTheme(mode)}>
-                <span>{mode[0].toUpperCase() + mode.slice(1)}</span><span aria-hidden="true">{themeMode === mode ? "✓" : ""}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+        <a className={log.navCv} href="/resume.pdf" download><FiDownload /> Résumé</a>
       </header>
 
       <main>
-        <section className={styles.hero} aria-labelledby="hero-title">
-          <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}><span className={styles.liveDot} /> SEEKING INTERNSHIPS & PLACEMENTS <span className={styles.heroIndex}>SRM · SONIPAT</span></p>
-            <p className={styles.heroKicker}>FINAL-YEAR B.TECH CSE · 2023 — 2027</p>
-            <h1 id="hero-title" className={styles.heroTitle}>
-              <span className={styles.heroTechLine}>
-                <span className={styles.heroTechSource}>Deepanshu</span>
-                <TechText
-                  className={styles.heroTechCanvas}
-                  text="Deepanshu"
-                  sweep={!lightTheme}
-                  fontWeight={600}
-                  fontSize={150}
-                  letterSpacing={-0.095}
-                  align="left"
-                  color="currentColor"
-                  accentColor="currentColor"
-                  reveal="letter"
-                  dashLength={4}
-                  dashGap={2}
-                  specks={15}
-                  intro="none"
-                  introDuration={2}
-                  clickKick
-                  guides={false}
-                />
-              </span>
-              <span className={`${styles.heroTechLine} ${styles.heroTechMuted}`}>
-                <span className={styles.heroTechSource}>Sharma.</span>
-                <TechText
-                  className={styles.heroTechCanvas}
-                  text="Sharma."
-                  sweep={!lightTheme}
-                  fontWeight={600}
-                  fontSize={150}
-                  letterSpacing={-0.095}
-                  align="left"
-                  color="currentColor"
-                  accentColor="currentColor"
-                  reveal="letter"
-                  dashLength={4}
-                  dashGap={2}
-                  specks={15}
-                  intro="none"
-                  introDuration={2}
-                  clickKick
-                  guides={false}
-                />
-              </span>
-            </h1>
-            <p className={styles.roleLine}>Full Stack Developer <span>+</span> UI/UX Designer</p>
-            <p className={styles.heroDescription}>I build end-to-end web products and bring generative AI into the experience — from the first interface to the systems behind it.</p>
-            <div className={styles.heroActions}>
-              <a className={styles.primaryAction} href="#work">Explore selected work <span>↓</span></a>
-              <a className={styles.textAction} href="/resume.pdf" download>Download résumé <span>↗</span></a>
+        <section ref={spread} className={atlas.spread} aria-labelledby="hero-title">
+          <div className={atlas.spreadInner}>
+            <div className={atlas.intro}>
+              <p className={atlas.kicker}><FiCompass aria-hidden="true" /> A ONE PIECE PORTFOLIO</p>
+              <h1 id="hero-title">My Grand<br /><em>Line.</em></h1>
+              <p className={atlas.role}>Deepanshu Sharma · Full-stack developer</p>
+              <p className={atlas.bio}>One Piece is my favorite adventure. This map is mine. I build with React, Node.js, and AI, from a prompt that becomes a website to a song picked from a smile.</p>
+              <div className={atlas.actions}><a href="#work">See my projects <FiArrowUpRight /></a><a href="/resume.pdf" download><FiDownload /> Résumé</a></div>
+              <p className={atlas.availability}><i /> Open to internships &amp; placements</p>
             </div>
-            <div className={styles.heroProof}><svg className={styles.locationIcon} viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" fill="none" stroke="currentColor" strokeWidth="1.6"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg><span>DELHI NCR</span></div>
+            <nav className={atlas.chart} id="voyage-map" aria-label="Portfolio island map">
+              <Image className={atlas.ocean} src="/images/voyage-atlas.webp" alt="" fill preload sizes="(max-width: 760px) 100vw, 65vw" />
+              <Merry ref={merry} />
+              {tourStops.map((stop, index) => <a key={stop.id} className={atlas.island}
+                href={"#" + stop.id} data-current={port === index} style={{ left: stop.x + "%", top: stop.y + "%" }}
+                onClick={event => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  sailTo(index);
+                }}>
+                <small>{stop.island}</small><b>{stop.title} ↗</b>
+              </a>)}
+            </nav>
           </div>
-          <div className={styles.heroVisual} aria-label="Decorative dithered image effect">
-            <div className={styles.orbWrap}>
-              <DitherVeil
-                className={styles.ditherVeil}
-                src="https://images.unsplash.com/photo-1737071371043-761e02b1ef95?q=80&w=1400&auto=format&fit=crop"
-                pattern="floyd"
-                pixelSize={2}
-                inkColor="#120f17"
-                paperColor="#f4f1ea"
-                revealRadius={200}
-                softness={0.6}
-                linger={1}
-                removeBackground
-              />
-            </div>
-            <div className={styles.coordinate}>FULL-STACK<br />GENERATIVE AI</div>
-            <div className={styles.visualCaption}><span>BUILDING AT THE INTERSECTION</span><strong>of systems & feeling</strong></div>
-            <div className={styles.visualCross}>+</div>
+          <div className={atlas.navigator}>
+            <Image src="/images/nami.webp" alt="" width={55} height={55} />
+            <div><strong>Nami, your navigator</strong><p role="status">{underway === null
+              ? "Choose an island on the map, or sail all four with me."
+              : `Next port, ${tourStops[underway].island}! I’ll show you ${tourStops[underway].title.toLowerCase()} when we dock.`}</p></div>
+            <button type="button" ref={tourLauncher} onClick={() => sailTo(0)}>Start guided voyage <span>→</span></button>
           </div>
-          <a className={styles.scrollCue} href="#work"><span /> SCROLL TO EXPLORE</a>
         </section>
 
-        <section className={styles.techLogoStrip} aria-label="Technology logos">
+        <section className={log.manifest} aria-label="Technology manifest">
+          <a className={log.manifestTitle} href="#capabilities"><Image src="/images/going-merry.webp" width={51} height={51} alt="" /><span>Ship’s toolkit</span></a>
           <LogoLoop
             logos={skillLogos}
-            speed={46}
+            speed={30}
             direction="left"
-            logoHeight={34}
-            gap={40}
+            logoHeight={20}
+            gap={22}
             hoverSpeed={0}
-            scaleOnHover
-            labels="hover"
-            muted={0.18}
+            labels="inline"
+            muted={0}
             ariaLabel="Technology and tools"
           />
         </section>
 
         <section id="work" className={styles.workSection} aria-labelledby="work-title">
-          <div className={styles.sectionHeading} data-reveal>
-            <div><p className={styles.sectionLabel}>01 / SELECTED WORK</p><h2 id="work-title">Ideas made<br /><em>interactive.</em></h2></div>
-            <p className={styles.sectionAside}>A selection of products exploring intelligent systems, useful tools, and thoughtful digital experiences.</p>
+          <div className={`${styles.sectionHeading} ${atlas.islandHeading}`} data-reveal>
+            <div><p className={styles.sectionLabel}>Water Seven · Shipyard</p><h2 tabIndex={-1} id="work-title">Selected projects</h2></div>
+            <a className={atlas.chartLink} href="#top"><FiCompass /> Back to map</a>
           </div>
-          <ScrollStack
-            className={styles.projectStack}
-            itemDistance={90}
-            itemStackDistance={28}
-            stackPosition="12%"
-            itemScale={0.035}
-            baseScale={0.84}
-            dimAmount={0.16}
-            holdDistance={260}
-            smoothScroll={false}
-            useWindowScroll
-          >
-            {projects.map((project, index) => (
-              <ScrollStackItem key={project.id} itemClassName={styles.projectStackItem}>
-                <motion.article layoutId={`project-${project.id}`} className={`${styles.projectCard} ${styles[`project_${project.kind}`]}`} data-reveal style={{ "--project-accent": project.accent, "--project-index": index } as React.CSSProperties}>
-                  <div className={styles.projectCardFace}>
-                    <div className={styles.projectCardBody}>
-                      <div className={styles.projectPreview}>
-                        {project.image ? <Image src={project.image} alt={`${project.name} project screenshot`} fill sizes="(max-width: 760px) 100vw, 34vw" /> : <ProjectArtwork kind={project.kind} />}
-                      </div>
-                      <div className={styles.projectMeta}>
-                        <h3>{project.name}</h3>
-                        <span className={styles.projectCategory}>{project.category}</span>
-                        <p className={styles.projectDescription}>{project.summary}</p>
-                        <div className={styles.stackHeading}>TECH STACK</div>
-                        <div className={styles.stackList}>{project.stack.map((stack) => <span key={stack}>{stack}</span>)}</div>
-                      </div>
-                      <nav className={styles.cardLinks} aria-label={`${project.name} links`}>
-                        {project.availableLinks?.map((item) => <a key={item.label} href={item.href} target="_blank" rel="noreferrer">{item.label} ↗</a>)}
-                      </nav>
-                    </div>
-                    <button type="button" className={styles.projectDetailsButton} onClick={() => setSelectedProject(project)}>
-                      <span>View project details</span><span aria-hidden="true">↗</span>
-                    </button>
-                  </div>
-                </motion.article>
-              </ScrollStackItem>
+          <div className={log.bountyBoard}>
+            {projects.map(project => (
+              <motion.article key={project.id} layoutId={`project-${project.id}`} className={log.poster} data-reveal>
+                <div className={log.wanted} aria-hidden="true">Wanted</div>
+                <div className={log.portrait}>
+                  <Image src={crewPortraits[project.id]} alt="" fill sizes="(max-width: 620px) 95vw, (max-width: 1040px) 47vw, 32vw" />
+                </div>
+                <span className={log.category}>{project.category}</span>
+                <h3>{project.name}</h3>
+                <p className={log.summary}>{project.summary}</p>
+                <p className={log.stack}>{project.stack.join(" · ")}</p>
+                <div className={log.posterActions}>
+                  <button onClick={() => { merry.current?.cancel(); setUnderway(null); setTourStep(null); setSelectedProject(project); }} aria-label={`View project details for ${project.name}`}>Case study ↗</button>
+                  {project.availableLinks?.map(item => <a key={item.label} href={item.href} target="_blank" rel="noreferrer">{item.label} ↗</a>)}
+                </div>
+              </motion.article>
             ))}
-          </ScrollStack>
+          </div>
           <p className={styles.projectFootnote}><span>↗</span><span>Open a project for its full case study.</span><a href={links.github} target="_blank" rel="noreferrer">Explore more repositories @deepanshu855 ↗</a></p>
         </section>
 
         <section id="capabilities" className={styles.capabilitiesSection} aria-labelledby="capabilities-title">
-          <div className={styles.skillsHeading} data-reveal>
-            <h2 id="capabilities-title">Skills</h2>
+          <div className={`${styles.sectionHeading} ${atlas.islandHeading}`} data-reveal><div><p className={styles.sectionLabel}>Egghead · Workshop</p>
+            <h2 tabIndex={-1} id="capabilities-title">Technical skills</h2></div><a className={atlas.chartLink} href="#top"><FiCompass /> Back to map</a>
           </div>
-          <div className={styles.skillGrid}>
-            {skillGroups.map((group) => <article key={group.title} className={styles.skillCard} data-reveal>
-              <h3>{group.title}</h3>
-              <div className={styles.skillTags}>{group.skills.map((skill) => <SkillIcon key={skill} skill={skill} />)}</div>
-            </article>)}
+          <div className={log.workshop}>
+            <figure className={log.workshopCover}>
+              <Image src="/images/crew-franky.webp" alt="Franky at his workbench" width={480} height={480} />
+              <figcaption>Franky’s workshop</figcaption>
+            </figure>
+            <div className={log.skillLedger}>
+              {skillGroups.map(group => <article key={group.title}>
+                <h3>{group.title}</h3>
+                <p>{group.skills.join(" · ")}</p>
+              </article>)}
+            </div>
           </div>
         </section>
 
         <section id="background" className={styles.backgroundSection} aria-labelledby="background-title">
-          <div className={styles.sectionHeading} data-reveal>
-            <div><p className={styles.sectionLabel}>03 / FOUNDATION</p><h2 id="background-title">Learning with<br /><em>intention.</em></h2></div>
-            <p className={styles.sectionAside}>Strong academic fundamentals, paired with the curiosity to keep building beyond the classroom.</p>
+          <div className={`${styles.sectionHeading} ${atlas.islandHeading}`} data-reveal>
+            <div><p className={styles.sectionLabel}>Ohara · Library</p><h2 tabIndex={-1} id="background-title">Education</h2></div><a className={atlas.chartLink} href="#top"><FiCompass /> Back to map</a>
           </div>
-          <div className={styles.educationCard} data-reveal>
-            <div className={styles.eduIndex}>EDUCATION<br />01 — 01</div>
-            <div className={styles.eduDetails}><span>2023 — 2027 · SONIPAT, INDIA</span><h3>SRM University</h3><p>B.Tech in Computer Science and Engineering</p><span className={styles.eduBadge}>FINAL YEAR</span></div>
-            <div className={styles.cgpa}><span>CGPA</span><strong>9.25</strong><small>/ 10</small></div>
-          </div>
-          <div className={styles.achievementRow} data-reveal>
-            <div><span>ACADEMIC DISTINCTION</span><strong>Semester topper <i>× 2</i></strong><small>Recent SGPAs: 9.68 &amp; 9.72</small></div>
-            <div><span>SCHOOL · 2022</span><strong>Class XII <i>91.6%</i></strong><small>Delhi Public School</small></div>
-            <div><span>SCHOOL · 2020</span><strong>Class X <i>91.2%</i></strong><small>Delhi Public School</small></div>
-          </div>
+          <article className={log.archive}>
+            <figure><Image src="/images/crew-robin.webp" alt="Robin studying in the library" width={420} height={420} /><figcaption>Ohara Library</figcaption></figure>
+            <div className={log.record}>
+              <p className={log.category}>2023 — 2027 · Sonipat, India</p>
+              <h3>SRM University</h3>
+              <p>B.Tech in Computer Science and Engineering · Final year</p>
+              <dl>
+                <div><dt>CGPA</dt><dd>9.25 / 10</dd></div>
+                <div><dt>Semester topper × 2</dt><dd>9.68 &amp; 9.72 SGPA</dd></div>
+                <div><dt>Class XII · DPS · 2022</dt><dd>91.6%</dd></div>
+                <div><dt>Class X · DPS · 2020</dt><dd>91.2%</dd></div>
+              </dl>
+            </div>
+          </article>
         </section>
 
         <section id="contact" className={styles.contactSection} aria-labelledby="contact-title">
-          <div className={styles.contactOrbit} aria-hidden="true" />
-          <p className={styles.sectionLabel}>04 / Contact</p>
-          <h2 id="contact-title">Good work<br />starts with <em>a hello.</em></h2>
-          <FolderFloat
-            items={[
-              { label: "Email", value: links.email },
-              { label: "LinkedIn", value: links.linkedin },
-              { label: "GitHub", value: links.github },
-              { label: "LeetCode", value: links.leetcode },
-              { label: "Phone", value: "tel:+919319276626" },
-              { label: "Résumé PDF", value: "/resume.pdf" },
-            ]}
-            label="Let’s connect"
-            sublabel="6 ways to reach me"
-            trigger="click"
-            closeOnSelect
-            physics
-            drift={0.5}
-            folderColor="#3f3f46"
-            frontColor="#52525b"
-            paperColor="#f5f5f5"
-            itemColor="#f5f5f5"
-            itemTextColor="#18181b"
-            labelColor="#f5f5f5"
-            width={200}
-            height={148}
-            radius={14}
-            spread={180}
-            lift={26}
-            tilt={8}
-            flapAngle={34}
-            restAngle={16}
-            openDuration={520}
-            stagger={45}
-            bounce={0.3}
-            className={styles.contactFolder}
-          />
+          <div className={atlas.keepsake}><HeroScene /></div>
+          <div className={atlas.harbour}><p className={styles.sectionLabel}>Dawn Island · Home port</p>
+          <h2 tabIndex={-1} id="contact-title"><Image className={log.snailSeal} src="/images/crew-snail.webp" width={55} height={55} alt="" /> Get in touch</h2>
+          <a className={styles.contactEmail} href={links.email}>{links.email.slice(7)} ↗</a>
+          <div className={styles.contactLinks}>
+            <a href="/resume.pdf" download>Download résumé ↓</a>
+            <a href={links.linkedin}>LinkedIn ↗</a><a href={links.github}>GitHub ↗</a>
+            <a href={links.leetcode}>LeetCode ↗</a><a href="tel:+919319276626">Call +91 93192 76266</a>
+          </div><a className={atlas.returnMap} href="#top">↑ Return to the map</a></div>
         </section>
       </main>
 
@@ -641,16 +467,33 @@ export default function Portfolio() {
         <div className={styles.footerName} aria-hidden="true">DEEPANSHU</div>
         <div className={styles.footerBottom}>
           <span>© {new Date().getFullYear()} Deepanshu Sharma</span>
-          <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+          <a href="#top">Back to the map <span aria-hidden="true">↑</span></a>
         </div>
       </footer>
 
-      <div className={styles.fastTrack} aria-label="Recruiter quick links">
+      {pastChart && <div className={styles.fastTrack} aria-label="Recruiter quick links">
         <a href="/resume.pdf" download title="Download résumé" aria-label="Download résumé">CV <ContactIcon name="download" /></a>
         <a href={links.github} target="_blank" rel="noreferrer" title="GitHub" aria-label="GitHub"><ContactIcon name="github" /></a>
         <a href={links.linkedin} target="_blank" rel="noreferrer" title="LinkedIn" aria-label="LinkedIn"><ContactIcon name="linkedin" /></a>
         <a href={links.leetcode} target="_blank" rel="noreferrer" title="LeetCode" aria-label="LeetCode"><ContactIcon name="leetcode" /></a>
-      </div>
+      </div>}
+
+      {tourStep !== null && <aside className={styles.tourPanel} aria-label="Nami’s portfolio tour">
+        <Image src="/images/nami.webp" alt="" width={66} height={66} />
+        <div className={styles.tourContent}>
+          <div className={atlas.miniChart} aria-hidden="true"><Image src="/images/going-merry.webp" alt="" width={24} height={24} style={{ left: harbors[tourStops[tourStep].id][0] / 1536 * 100 + "%", top: harbors[tourStops[tourStep].id][1] / 1024 * 100 + "%" }} /></div>
+          <small>NAMI · {tourStops[tourStep].island.toUpperCase()} &nbsp; {tourStep + 1} / {tourStops.length}</small>
+          <h3 ref={tourHeading} tabIndex={-1}>{tourStops[tourStep].title}</h3>
+          <p>{tourStops[tourStep].note}</p>
+          <div className={styles.tourActions}>
+            {tourStep > 0 && <button onClick={() => sailTo(tourStep - 1)}>← Back</button>}
+            <button onClick={() => tourStep + 1 < tourStops.length ? sailTo(tourStep + 1) : closeTour()}>
+              {tourStep + 1 < tourStops.length ? "Next: " + tourStops[tourStep + 1].title + " →" : "Finish tour"}
+            </button>
+          </div>
+        </div>
+        <button className={styles.tourClose} onClick={closeTour} aria-label="Close tour">×</button>
+      </aside>}
 
       <AnimatePresence>
         {selectedProject && <motion.div className={styles.modalBackdrop} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedProject(null)}>
@@ -660,6 +503,9 @@ export default function Portfolio() {
               <div className={styles.modalContent}>
                 <span className={styles.sectionLabel}>{selectedProject.number} / {selectedProject.category}</span>
                 <h2 id="modal-title">{selectedProject.name}<span>.</span></h2>
+                <div className={log.casePreview}>
+                  {selectedProject.image ? <Image src={selectedProject.image} alt={selectedProject.name + " application screenshot"} width={1000} height={540} /> : <ProjectArtwork kind={selectedProject.kind} />}
+                </div>
                 <div className={styles.modalNarrative}>
                   <section className={styles.modalDetail}><h3>What it is</h3><p>{selectedProject.summary}</p></section>
                   <section className={styles.modalDetail}><h3>Problem it solves</h3><p>{selectedProject.problem}</p></section>

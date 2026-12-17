@@ -1,66 +1,19 @@
-@use "../app/variables" as *;
-
 .loader {
   position: fixed;
   z-index: 100;
   inset: 0;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  padding: 6vw;
-  background: var(--ink);
-  color: var(--text);
-}
-
-.wordmark {
-  font-size: clamp(2rem, min(13vw, 21svh), 10.5rem);
-  line-height: .95;
-}
-
-.firstName {
-  display: block;
-  font-family: $font-display;
-  font-weight: 700;
-  letter-spacing: -.075em;
-}
-
-.signature {
   display: flex;
+  flex-flow: column;
   align-items: center;
-  justify-content: flex-end;
-  gap: .2em;
-  margin-top: -.04em;
+  justify-content: center;
+  background: linear-gradient(#f9eed8eb, #ebd9afed), url("/images/grand-line-chart.webp") center / cover #eee1c0;
+  color: #193d42;
+  pointer-events: none;
 }
-
-.surname {
-  font: italic .9em/1 Georgia, "Times New Roman", serif;
-  letter-spacing: -.07em;
-}
-
-.monogram {
-  display: grid;
-  flex: none;
-  width: .62em;
-  aspect-ratio: 12 / 7;
-  grid-template: repeat(7, 1fr) / repeat(12, 1fr);
-  color: #91aac2;
-}
-
-:global(html[data-portfolio-theme="light"]) .monogram { color: #314e68; }
-.monogram i { background: currentColor; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .firstName { animation: settle .38s ease-out both; }
-  .surname { animation: settle .44s .07s ease-out both; }
-  .monogram i { animation: assemble .46s var(--delay) cubic-bezier(.18,.76,.24,1) both; }
-}
-
-@keyframes settle {
-  from { opacity: .3; transform: translateY(.12em); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes assemble {
-  from { opacity: 0; transform: translate(var(--drift), -450%); }
-  to { opacity: 1; transform: translate(0, 0); }
-}
+.loader span { margin: 17px 0 5px; font: 12px monospace; text-transform: uppercase; letter-spacing: .15em; }
+.loader strong { font: italic 700 clamp(44px, 7vw, 80px)/1 Georgia, serif; letter-spacing: -.05em; }
+.crossing { position: relative; text-align: center; width: min(70vw, 380px); }
+.crossing::after { content: ""; display: block; border-bottom: 2px dashed #98704780; border-radius: 50%; height: 8px; }
+.crossing img { width: 120px; height: 100px; object-fit: contain; animation: crossing 1.5s ease-out both; }
+@keyframes crossing { from { transform: translate(-64%, 4px) rotate(-8deg); } 60% { transform: translate(3%, -5px) rotate(3deg); } to { transform: translate(32%, 0) rotate(-2deg); } }
+@media (prefers-reduced-motion: reduce) { .loader { display: none; } }
