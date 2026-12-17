@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -88,9 +87,9 @@ const crewPortraits: Record<string, string> = {
 
 const tourStops = [
   { id: "work", island: "Water Seven", x: 25, y: 41, portX: 37, portY: 42, title: "Projects", note: "Start with Banão. Deepanshu built a tool that turns a prompt into a working React app. Open the case study to see how each preview runs in its own sandbox." },
-  { id: "capabilities", island: "Egghead", x: 74, y: 40, portX: 60, portY: 39, title: "Technical skills", note: "Looking for a stack match? Find React and TypeScript under Frontend and Languages, then check Backend and AI / GenAI for the systems behind the interface." },
+  { id: "capabilities", island: "Egghead", x: 74, y: 40, portX: 60, portY: 39, title: "Technical skills", note: "Start with Generative AI for Deepanshu’s work with LLMs, retrieval, and agents. Frontend and Backend cover the tools he uses to turn those systems into working applications." },
   { id: "background", island: "Ohara", x: 25, y: 87, portX: 49, portY: 73, title: "Education", note: "Deepanshu is a final-year computer science student at SRM University, Sonipat. His CGPA is 9.25 out of 10, and he topped his semester twice." },
-  { id: "contact", island: "Dawn Island", x: 76, y: 86, portX: 58, portY: 88, title: "Contact", note: "End of the route! Deepanshu is seeking full-stack and generative AI internships and placement roles. Email him directly or take a copy of his résumé." },
+  { id: "contact", island: "Dawn Island", x: 76, y: 86, portX: 58, portY: 88, title: "Contact", note: "Deepanshu is looking for GenAI engineering internships and placement roles. He’s also open to full-stack development. Email him directly or take a copy of his résumé." },
 ] as const;
 
 function ProjectArtwork({ kind }: { kind: Project["kind"] }) {
@@ -153,6 +152,8 @@ export default function Portfolio() {
   const [loading, setLoading] = useState(true);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const caseDialog = useRef<HTMLDialogElement>(null);
+  const posterTrigger = useRef<HTMLButtonElement>(null);
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [port, setPort] = useState<number | null>(null);
   const [underway, setUnderway] = useState<number | null>(null);
@@ -288,20 +289,22 @@ export default function Portfolio() {
   }, []);
 
   useEffect(() => {
-    if (!selectedProject) return;
+    const dialog = caseDialog.current;
+    if (!selectedProject || !dialog) return;
+    const trigger = posterTrigger.current;
+    dialog.showModal();
     const lenis = lenisInstance.current;
     const previousOverflow = document.body.style.overflow;
     const previousRootOverflow = document.documentElement.style.overflow;
     lenis?.stop();
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
-    const keydown = (event: KeyboardEvent) => { if (event.key === "Escape") setSelectedProject(null); };
-    window.addEventListener("keydown", keydown);
     return () => {
       document.body.style.overflow = previousOverflow;
       document.documentElement.style.overflow = previousRootOverflow;
       lenis?.start();
-      window.removeEventListener("keydown", keydown);
+      dialog.close();
+      trigger?.focus({ preventScroll: true });
     };
   }, [selectedProject]);
 
@@ -309,27 +312,33 @@ export default function Portfolio() {
     <div id="top" className={`${styles.site} ${styles.lightTheme} ${log.logbook}`} data-theme="light" ref={root} onClick={handleInPageNavigation}>
       {loading && <PortfolioLoader ref={preloader} />}
 
-      <header className={styles.nav}>
-        <a href="#top" className={styles.logBrand} aria-label="Deepanshu Sharma home"><Image src="/images/gum-gum.webp" width={36} height={40} alt="" /> Deepanshu Sharma</a>
-        <nav id="primary-navigation" className={styles.navLinks} data-open={mobileNavOpen} aria-label="Main navigation" onClick={() => setMobileNavOpen(false)}>
-          <a href="#work">Projects <span>01</span></a>
-          <a href="#capabilities">Skills <span>02</span></a>
-          <a href="#background">Education <span>03</span></a>
-          <a href="#contact">Contact <span>04</span></a>
+      <header className={log.masthead} onKeyDown={event => {
+        if (mobileNavOpen && event.key === "Escape") {
+          setMobileNavOpen(false);
+          event.currentTarget.querySelector("button")?.focus();
+        }
+      }}>
+        <a href="#top" className={log.signature} aria-label="Deepanshu Sharma home" onClick={() => setMobileNavOpen(false)}>
+          <span className={log.fruitSeal}><Image src="/images/gum-gum.webp" width={29} height={36} alt="" /></span>
+          <strong>Deepanshu Sharma</strong>
+        </a>
+        <nav id="primary-navigation" className={log.portIndex} data-open={mobileNavOpen} aria-label="Main navigation" onClick={() => setMobileNavOpen(false)}>
+          {tourStops.map(stop => <a key={stop.id} href={"#" + stop.id}>
+            <small>{stop.island}</small>
+            <strong>{stop.id === "capabilities" ? "Skills" : stop.title}</strong>
+          </a>)}
         </nav>
         <button
           type="button"
-          className={styles.navMenuToggle}
+          className={log.indexToggle}
           aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-controls="primary-navigation"
           aria-expanded={mobileNavOpen}
           onClick={() => setMobileNavOpen((open) => !open)}
         >
-          <span className={styles.navMenuIcon} data-open={mobileNavOpen} aria-hidden="true">
-            {mobileNavOpen ? "×" : <><i /><i /><i /></>}
-          </span>
+          <FiCompass aria-hidden="true" /> {mobileNavOpen ? "Close" : "Menu"}
         </button>
-        <a className={log.navCv} href="/resume.pdf" download><FiDownload /> Résumé</a>
+        <a className={log.navCv} href="/resume.pdf" download><FiDownload aria-hidden="true" /> Résumé</a>
       </header>
 
       <main>
@@ -338,8 +347,8 @@ export default function Portfolio() {
             <div className={atlas.intro}>
               <p className={atlas.kicker}><FiCompass aria-hidden="true" /> A ONE PIECE PORTFOLIO</p>
               <h1 id="hero-title">My Grand<br /><em>Line.</em></h1>
-              <p className={atlas.role}>Deepanshu Sharma · Full-stack developer</p>
-              <p className={atlas.bio}>One Piece is my favorite adventure. This map is mine. I build with React, Node.js, and AI, from a prompt that becomes a website to a song picked from a smile.</p>
+              <p className={atlas.role}>GenAI Engineer &amp; Full-Stack Developer</p>
+              <p className={atlas.bio}>I’m Deepanshu. One Piece is my favorite adventure. On this map you’ll find a website builder that starts with a prompt, a chat app that cites its sources, and the full-stack systems behind them.</p>
               <div className={atlas.actions}><a href="#work">See my projects <FiArrowUpRight /></a><a href="/resume.pdf" download><FiDownload /> Résumé</a></div>
               <p className={atlas.availability}><i /> Open to internships &amp; placements</p>
             </div>
@@ -388,7 +397,7 @@ export default function Portfolio() {
           </div>
           <div className={log.bountyBoard}>
             {projects.map(project => (
-              <motion.article key={project.id} layoutId={`project-${project.id}`} className={log.poster} data-reveal>
+              <article key={project.id} className={log.poster} data-reveal>
                 <div className={log.wanted} aria-hidden="true">Wanted</div>
                 <div className={log.portrait}>
                   <Image src={crewPortraits[project.id]} alt="" fill sizes="(max-width: 620px) 95vw, (max-width: 1040px) 47vw, 32vw" />
@@ -398,10 +407,16 @@ export default function Portfolio() {
                 <p className={log.summary}>{project.summary}</p>
                 <p className={log.stack}>{project.stack.join(" · ")}</p>
                 <div className={log.posterActions}>
-                  <button onClick={() => { merry.current?.cancel(); setUnderway(null); setTourStep(null); setSelectedProject(project); }} aria-label={`View project details for ${project.name}`}>Case study ↗</button>
+                  <button type="button" aria-haspopup="dialog" onClick={event => {
+                    posterTrigger.current = event.currentTarget;
+                    merry.current?.cancel();
+                    setUnderway(null);
+                    setTourStep(null);
+                    setSelectedProject(project);
+                  }} aria-label={`View project details for ${project.name}`}>Case study ↗</button>
                   {project.availableLinks?.map(item => <a key={item.label} href={item.href} target="_blank" rel="noreferrer">{item.label} ↗</a>)}
                 </div>
-              </motion.article>
+              </article>
             ))}
           </div>
           <p className={styles.projectFootnote}><span>↗</span><span>Open a project for its full case study.</span><a href={links.github} target="_blank" rel="noreferrer">Explore more repositories @deepanshu855 ↗</a></p>
@@ -458,16 +473,21 @@ export default function Portfolio() {
         </section>
       </main>
 
-      <footer className={styles.footer}>
-        <div className={styles.footerSocials} aria-label="Social links">
-          <a href={links.linkedin} target="_blank" rel="noreferrer" title="LinkedIn" aria-label="LinkedIn"><ContactIcon name="linkedin" /></a>
-          <a href={links.github} target="_blank" rel="noreferrer" title="GitHub" aria-label="GitHub"><ContactIcon name="github" /></a>
-          <a href={links.leetcode} target="_blank" rel="noreferrer" title="LeetCode" aria-label="LeetCode"><ContactIcon name="leetcode" /></a>
+      <footer className={log.colophon}>
+        <div className={log.signoff}>
+          <div className={log.shipStamp}>
+            <Image src="/images/going-merry.webp" alt="" width={76} height={76} />
+          </div>
+          <div><strong>Deepanshu Sharma</strong><p>GenAI Engineer · Full-Stack Developer</p></div>
         </div>
-        <div className={styles.footerName} aria-hidden="true">DEEPANSHU</div>
-        <div className={styles.footerBottom}>
-          <span>© {new Date().getFullYear()} Deepanshu Sharma</span>
-          <a href="#top">Back to the map <span aria-hidden="true">↑</span></a>
+        <nav className={log.profileLinks} aria-label="Professional profiles">
+          <a href={links.linkedin} target="_blank" rel="noreferrer"><ContactIcon name="linkedin" /> LinkedIn</a>
+          <a href={links.github} target="_blank" rel="noreferrer"><ContactIcon name="github" /> GitHub</a>
+          <a href={links.leetcode} target="_blank" rel="noreferrer"><ContactIcon name="leetcode" /> LeetCode</a>
+        </nav>
+        <div className={log.imprint}>
+          <small>© {new Date().getFullYear()} Deepanshu Sharma</small>
+          <a href="#top"><FiCompass aria-hidden="true" /> Back to the map ↑</a>
         </div>
       </footer>
 
@@ -495,32 +515,43 @@ export default function Portfolio() {
         <button className={styles.tourClose} onClick={closeTour} aria-label="Close tour">×</button>
       </aside>}
 
-      <AnimatePresence>
-        {selectedProject && <motion.div className={styles.modalBackdrop} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedProject(null)}>
-          <motion.section layoutId={`project-${selectedProject.id}`} className={styles.projectModal} role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={(event) => event.stopPropagation()}>
-            <button type="button" className={styles.modalClose} onClick={() => setSelectedProject(null)} aria-label="Close project details">×</button>
-            <div className={styles.modalFace} data-lenis-prevent>
-              <div className={styles.modalContent}>
-                <span className={styles.sectionLabel}>{selectedProject.number} / {selectedProject.category}</span>
-                <h2 id="modal-title">{selectedProject.name}<span>.</span></h2>
-                <div className={log.casePreview}>
-                  {selectedProject.image ? <Image src={selectedProject.image} alt={selectedProject.name + " application screenshot"} width={1000} height={540} /> : <ProjectArtwork kind={selectedProject.kind} />}
-                </div>
-                <div className={styles.modalNarrative}>
-                  <section className={styles.modalDetail}><h3>What it is</h3><p>{selectedProject.summary}</p></section>
-                  <section className={styles.modalDetail}><h3>Problem it solves</h3><p>{selectedProject.problem}</p></section>
-                  <section className={`${styles.modalDetail} ${styles.modalDetailWide}`}><h3>How implemented</h3><p>{selectedProject.solution}</p><p>{selectedProject.detail}</p></section>
-                </div>
-                <section className={styles.modalStackSection}><h3>Tech stack</h3><div className={styles.modalStacks}>{selectedProject.stack.map((stack) => <span key={stack}>{stack}</span>)}</div></section>
-                <div className={styles.modalLinks}>
-                  {selectedProject.availableLinks?.map((item) => <a key={item.label} href={item.href} target="_blank" rel="noreferrer">{item.label} ↗</a>)}
-                </div>
-                {!selectedProject.availableLinks?.some((item) => item.label.toLowerCase().includes("live")) && <p className={styles.linksPending}>A live demo link is not available yet.</p>}
-              </div>
+      {selectedProject && <dialog ref={caseDialog} className={log.casebook} aria-labelledby="entry-title"
+        onCancel={event => { event.preventDefault(); setSelectedProject(null); }}
+        onClick={event => { if (event.target === event.currentTarget) setSelectedProject(null); }}>
+        <div className={`${log.leaf} log-scroll`} data-lenis-prevent>
+          <header className={log.entryBar}>
+            <span><FiCompass aria-hidden="true" /> Ship’s log <i> / Water Seven</i></span>
+            <button type="button" autoFocus onClick={() => setSelectedProject(null)} aria-label="Close project details">Close <b aria-hidden="true">×</b></button>
+          </header>
+          <div className={log.entryBody}>
+            <div className={log.entryIntro}>
+              <small>{selectedProject.category}</small>
+              <h2 id="entry-title">{selectedProject.name}</h2>
+              <p>{selectedProject.summary}</p>
+              <div className={log.entryLinks}>{selectedProject.availableLinks?.map(item =>
+                <a key={item.href} href={item.href} target="_blank" rel="noreferrer">
+                  {item.label === "GitHub" ? "View source" : item.label === "Live" ? "Live demo" : item.label} <FiArrowUpRight aria-hidden="true" />
+                </a>)}</div>
             </div>
-          </motion.section>
-        </motion.div>}
-      </AnimatePresence>
+            <figure className={log.mountedPrint}>
+              <div className={log.casePreview}>
+                {selectedProject.image
+                  ? <Image src={selectedProject.image} alt={selectedProject.name + " application screenshot"} width={1000} height={540} sizes="(max-width: 680px) 90vw, 360px" />
+                  : <ProjectArtwork kind={selectedProject.kind} />}
+              </div>
+              <figcaption>{selectedProject.image ? "Application preview" : "System architecture"}</figcaption>
+            </figure>
+            <section className={log.engineering}>
+              <h3>The problem</h3><p>{selectedProject.problem}</p>
+              <h3>How it works</h3><ul>{selectedProject.implementation.map(note => <li key={note}>{note}</li>)}</ul>
+            </section>
+            <section className={log.entryStack}>
+              <h3>Tech stack</h3><ul>{selectedProject.stack.map(tool => <li key={tool}>{tool}</li>)}</ul>
+            </section>
+            <div className={log.folio}><i>Deepanshu Sharma</i><span>Log entry {selectedProject.number} / {String(projects.length).padStart(2, "0")}</span></div>
+          </div>
+        </div>
+      </dialog>}
     </div>
   );
 }

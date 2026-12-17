@@ -1,6 +1,6 @@
 # Deepanshu Sharma — Portfolio
 
-A single-page portfolio for Full Stack and Generative AI internship and placement opportunities.
+A single-page portfolio focused on GenAI engineering internships and placements, with full-stack development as a secondary focus.
 
 **Live site:** [portfolio-siteportfolio.vercel.app](https://portfolio-siteportfolio.vercel.app/)
 

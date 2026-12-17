@@ -2,6 +2,28 @@
 
 :root { color-scheme: light; }
 
+@media (forced-colors: none) {
+  :root, .log-scroll {
+    scrollbar-color: #4a6863 #ecdfc2;
+    scrollbar-width: thin;
+  }
+  @supports selector(::-webkit-scrollbar) {
+    @media (pointer: fine) {
+      :root, .log-scroll {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+        &::-webkit-scrollbar { width: 11px; height: 11px; }
+        &::-webkit-scrollbar-track { background: #ecdfc2; }
+        &::-webkit-scrollbar-thumb {
+          min-height: 36px; border: 2px solid #ecdfc2; border-radius: 8px; background: #4a6863;
+        }
+        &::-webkit-scrollbar-thumb:hover { background: #264a46; }
+        &::-webkit-scrollbar-button { display: none; }
+      }
+    }
+  }
+}
+
 * { box-sizing: border-box; }
 html { background: $ink; scroll-behavior: auto; }
 html[data-portfolio-theme="light"] { background: #f7efdb; color-scheme: light; }

@@ -9,14 +9,14 @@ const person = {
   url: "https://www.linkedin.com/in/deepanshu-sharma-661572323/",
   email: "deepanshusharma040@gmail.com",
   telephone: "+91-9319276626",
-  jobTitle: "Full Stack Developer and UI/UX Designer",
-  description: "Final-year B.Tech CSE student building full-stack web applications and generative AI products.",
+  jobTitle: "GenAI Engineer and Full-Stack Developer",
+  description: "Final-year B.Tech CSE student building generative AI products and full-stack web applications.",
   sameAs: [
     "https://www.linkedin.com/in/deepanshu-sharma-661572323/",
     "https://github.com/deepanshu855/",
     "https://leetcode.com/u/Deepanshu040/",
   ],
-  knowsAbout: ["MERN", "Next.js", "TypeScript", "LLM integration", "RAG", "AI agents", "Docker", "Kubernetes", "AWS", "Figma"],
+  knowsAbout: ["LLM integration", "RAG", "AI agents", "MERN", "Next.js", "TypeScript", "Docker", "Kubernetes", "AWS", "Figma"],
   alumniOf: {
     "@type": "CollegeOrUniversity",
     name: "SRM University, Sonipat",
@@ -26,14 +26,14 @@ const person = {
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://portfolio-siteportfolio.vercel.app";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const title = "Deepanshu Sharma — Full Stack Developer & GenAI Builder";
-  const description = "Final-year B.Tech CSE student at SRM University building full-stack products, generative AI applications, and thoughtful user experiences.";
+  const title = "Deepanshu Sharma — GenAI Engineer & Full-Stack Developer";
+  const description = "Explore Deepanshu’s generative AI and full-stack projects, from a prompt-to-React website builder to a chat app grounded in web sources.";
   return {
     metadataBase: new URL(siteUrl),
     title,
     description,
     applicationName: "Deepanshu Sharma Portfolio",
-    keywords: ["Deepanshu Sharma", "Full Stack Developer", "Generative AI", "Next.js", "MERN", "SRM University"],
+    keywords: ["Deepanshu Sharma", "GenAI Engineer", "Generative AI", "Full Stack Developer", "Next.js", "MERN", "SRM University"],
     openGraph: {
       type: "profile",
       title,

@@ -3,10 +3,37 @@
 .logbook[data-theme="light"] {
   background: linear-gradient(#f6ecd5ec, #f4e7cdda), url("/images/grand-line-chart.webp") center top / 1280px auto repeat;
 }
-.navCv {
-  display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px;
-  border: 1px solid #ad9270; color: #493c29; font: 600 13px $font-body;
+.masthead {
+  position: sticky; top: 0; z-index: 60; min-height: 74px;
+  display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  padding: 7px clamp(18px, 5vw, 76px);
+  background: #203f40; color: #fff3d7; border-bottom: 2px solid #b59a68;
 }
+.signature { display: inline-flex; align-items: center; gap: 11px; }
+.signature strong { font: bold clamp(18px, 1.6vw, 25px)/1 Georgia, serif; letter-spacing: -.045em; }
+.fruitSeal, .shipStamp {
+  flex: none; display: grid; place-items: center; border: 1px solid #a98b54; border-radius: 50%;
+  background: #f6e9c9; box-shadow: inset 0 0 0 3px #f6e9c9, inset 0 0 0 4px #ba9d71;
+}
+.fruitSeal { width: 45px; height: 45px; }
+.fruitSeal img, .shipStamp img { object-fit: contain; }
+.portIndex { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 46px); }
+.portIndex a { position: relative; display: grid; align-content: center; min-height: 44px; }
+.portIndex small { color: #e2c797; font: 600 9px/1.5 $font-mono; letter-spacing: .09em; text-transform: uppercase; }
+.portIndex strong { font: 600 17px/1.2 Georgia, serif; }
+.portIndex a:not(:last-child)::after {
+  content: ""; position: absolute; left: calc(100% + 5px); top: 58%;
+  width: clamp(8px, 1.5vw, 30px); border-top: 1px dashed #b69e76;
+}
+.portIndex a:hover strong, .profileLinks a:hover, .imprint a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.indexToggle, .navCv {
+  align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 4px 14px;
+  border-radius: 3px; font: 600 13px/1 $font-body; cursor: pointer;
+}
+.navCv { display: inline-flex; background: #f5e7c7; color: #273f3e; border: 1px solid #d6bc88; }
+.navCv:hover { background: #fff4dc; }
+.indexToggle { display: none; border: 1px solid #98a696; background: transparent; color: #fff1d1; }
+.masthead :focus-visible { outline: 2px solid #f4ce86; outline-offset: 3px; }
 .manifest {
   display: flex; align-items: stretch; overflow: hidden; color: #f7ebd0;
   background: #23474a; border-block: 1px solid #c7ab79;
@@ -65,11 +92,72 @@
   color: #fff7de; font: 700 13px Georgia, serif;
 }
 .posterActions button:hover { background: #713521; }
-.casePreview { position: relative; margin-bottom: 20px; aspect-ratio: 2; overflow: hidden; border: 3px double #b19b72; background: #e4d5b8; }
+.posterActions button::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.posterActions a { position: relative; z-index: 2; }
+.posterActions button:focus-visible::after { outline: 3px solid #8b3929; outline-offset: 3px; }
+
+.casebook {
+  width: min(920px, calc(100% - 42px)); max-width: none; max-height: none; padding: 0; overflow: visible;
+  border: 0; background: transparent; color: #293c37;
+}
+.casebook::backdrop { background: #102f32be; backdrop-filter: blur(4px); }
+.leaf {
+  overflow: auto; overscroll-behavior: contain; max-height: calc(100dvh - 52px);
+  border: 1px solid #aa8d5b; border-left: 7px solid #314e49; border-radius: 4px 7px 6px 3px;
+  background: linear-gradient(90deg, #baa57ba6, transparent 20px), linear-gradient(#fbf1dff5, #f8ebd2f5), url("/images/grand-line-chart.webp") center / cover;
+  box-shadow: 2px 3px #cbb68f, 3px 4px #958266, 5px 6px #e0cca8, 6px 7px #75634b, 0 18px 65px #0a201c55;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .casebook[open] { transform-origin: left center; animation: openLog .38s cubic-bezier(.16,.75,.24,1) both; }
+}
+@keyframes openLog { from { opacity: 0; transform: perspective(1100px) rotateY(-14deg) translateY(10px); } to { opacity: 1; transform: none; } }
+.entryBar {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 5px clamp(15px, 4vw, 40px); background: #244644; color: #fff2d2; border-bottom: 2px solid #bea06b;
+}
+.entryBar span, .entryBar button, .entryLinks a { display: inline-flex; align-items: center; gap: 8px; }
+.entryBar span { font: italic bold 20px Georgia, serif; }
+.entryBar i { color: #e0cfad; font: 12px $font-mono; }
+.entryBar button { cursor: pointer; min-height: 44px; border: 0; background: transparent; color: inherit; padding: 0 6px; font-size: 13px; }
+.entryBar button b { font: 24px Georgia, serif; }
+.entryBar button:focus-visible { outline: 2px solid #f2ce83; outline-offset: 1px; }
+.entryBody {
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start;
+  gap: 22px clamp(22px, 4vw, 46px); padding: clamp(20px, 3vw, 34px) clamp(19px, 4vw, 44px) 16px;
+}
+.entryIntro small, .folio span, .mountedPrint figcaption { font: 600 10px/1.45 $font-mono; letter-spacing: .08em; text-transform: uppercase; color: #794732; }
+.entryIntro h2 { margin: 6px 0 10px; font: 700 clamp(38px, 5vw, 62px)/1 Georgia, serif; letter-spacing: -.055em; }
+.entryBody p, .engineering li { margin: 0; font: 15px/1.55 $font-body; color: #344138; }
+.entryLinks { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+.entryLinks a { min-height: 42px; padding: 6px 13px; border: 1px solid #987e56; border-radius: 2px; color: #483924; font: 600 13px $font-body; }
+.entryLinks a:first-child { background: #254744; border-color: #254744; color: #fff2d5; }
+.entryLinks a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.entryLinks a:focus-visible { outline: 3px solid #954632; }
+.mountedPrint { align-self: center; margin: 0; padding: 8px 8px 5px; background: #fff5dc; border: 1px solid #bda884; box-shadow: 1px 3px 5px #71533335; transform: rotate(1deg); }
+.casePreview { position: relative; aspect-ratio: 1.9; overflow: hidden; background: #273634; }
 .casePreview img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.logbook [role="dialog"] > div { border: 4px double #ad9369; border-radius: 4px; background: #f8eed6; }
-.logbook [role="dialog"] h2 { font-family: Georgia, serif; }
-.logbook [role="dialog"] section > section { border-color: #cbb797; }
+.mountedPrint figcaption { padding-top: 6px; text-align: center; font-size: 9px; }
+.entryBody section { border-top: 3px double #b7a07b; padding-top: 12px; }
+.entryBody h3 { margin: 0 0 6px; color: #5e392d; font: bold 21px/1.2 Georgia, serif; }
+.engineering h3:not(:first-child) { margin-top: 17px; }
+.engineering ul { margin: 0; padding-left: 18px; }
+.engineering li + li { margin-top: 5px; }
+.engineering li::marker { color: #994a35; }
+.entryStack ul { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 0; padding: 0; list-style: none; }
+.entryStack li { border: 1px solid #b7a581; border-radius: 2px; padding: 4px 7px; color: #38483d; font: 12px/1.4 $font-mono; }
+.folio { grid-column: 1/-1; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px dashed #aa9777; }
+.folio i { font: italic 16px Georgia, serif; color: #535b47; }
+@media (max-width: 680px) {
+  .casebook { width: calc(100% - 24px); }
+  .leaf { max-height: calc(100dvh - 34px); }
+  .entryBody { grid-template-columns: 1fr; gap: 16px; }
+  .entryIntro { order: 0; }
+  .entryStack { order: 1; }
+  .engineering { order: 2; }
+  .mountedPrint { order: 3; }
+  .folio { order: 4; }
+  .entryBar i { font-size: 10px; }
+}
 .workshop, .archive {
   display: grid; overflow: hidden; border: 4px double #a68c63;
   box-shadow: 2px 4px 0 #bba783, 0 9px 18px #59422218; background: #f8efd8;
@@ -100,10 +188,40 @@
 .record dt { font: 11px/1.45 $font-mono; color: #604e36; }
 .record dd { margin: 4px 0 0; font: bold 20px/1.25 Georgia, serif; color: #35493f; }
 .snailSeal { display: inline-block; vertical-align: middle; margin: -6px 2px 0 0; border: 2px solid #7b6041; border-radius: 50%; object-fit: cover; }
-.logbook footer { background: #e8dabb url("/images/grand-line-chart.webp") center 70% / cover; background-blend-mode: soft-light; }
+.colophon {
+  position: relative; z-index: 1; display: grid; grid-template-columns: 1fr auto;
+  align-items: center; gap: 20px 30px; padding: 36px max(5vw, calc((100% - 1320px) / 2)) 18px;
+  border-top: 2px solid #a78c60; color: #233f40;
+  background: linear-gradient(110deg, #f4e6c9ed, #f3e5c8d6), url("/images/grand-line-chart.webp") center 68% / cover;
+}
+.signoff { display: flex; align-items: center; gap: 18px; }
+.shipStamp { width: 85px; height: 85px; transform: rotate(-5deg); }
+.signoff strong { font: italic bold clamp(26px, 3vw, 44px)/1.05 Georgia, serif; letter-spacing: -.045em; }
+.signoff p { margin: 6px 0 0; color: #4b5348; font: 14px/1.4 $font-body; }
+.profileLinks { display: flex; flex-wrap: wrap; gap: 4px 19px; }
+.profileLinks a, .imprint a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; }
+.profileLinks a { font: 600 14px $font-body; }
+.profileLinks svg { width: 17px; height: 17px; }
+.imprint { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px dashed #a68e64; padding-top: 6px; }
+.imprint small, .imprint a { font: 12px/1.4 $font-mono; }
+.imprint a { color: #82382b; }
 @media (max-width: 1040px) { .bountyBoard { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
-  .navCv { display: none; }
+  .masthead { min-height: 62px; gap: 8px; padding: 6px 12px; }
+  .signature { gap: 7px; margin-right: auto; }
+  .signature strong { font-size: 18px; }
+  .fruitSeal { width: 35px; height: 35px; }
+  .fruitSeal img { width: 22px; height: 28px; }
+  .navCv, .indexToggle { padding-inline: 9px; gap: 4px; }
+  .indexToggle { display: inline-flex; }
+  .portIndex { display: none; position: absolute; top: 100%; inset-inline: 0; padding: 10px 16px; background: #203f40; border-bottom: 2px solid #b59a68; }
+  .portIndex[data-open="true"] { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
+  .portIndex a { padding: 5px 10px; border-inline-start: 1px solid #b69e76; }
+  .portIndex a::after { display: none; }
+  .colophon { grid-template-columns: 1fr; gap: 12px; padding: 24px 18px 72px; }
+  .shipStamp { width: 66px; height: 66px; }
+  .shipStamp img { width: 57px; height: 57px; }
+  .imprint small, .imprint a { font-size: 11px; }
   .manifestTitle { padding: 3px 10px; gap: 4px; flex-flow: column; justify-content: center; font-size: 12px; }
   .manifestTitle img { height: 29px; width: 33px; }
   .workshop, .archive { grid-template-columns: minmax(0, 1fr); }
