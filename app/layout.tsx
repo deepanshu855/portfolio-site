@@ -28,6 +28,12 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://portfolio-siteportf
 export async function generateMetadata(): Promise<Metadata> {
   const title = "Deepanshu Sharma — GenAI Engineer & Full-Stack Developer";
   const description = "Explore Deepanshu’s generative AI and full-stack projects, from a prompt-to-React website builder to a chat app grounded in web sources.";
+  const preview = {
+    url: "/images/portfolio-preview.png?v=grand-line",
+    width: 1897,
+    height: 852,
+    alt: "Deepanshu Sharma’s Grand Line portfolio, with Luffy’s straw hat on the headline and the Going Merry sailing between project islands.",
+  };
   return {
     metadataBase: new URL(siteUrl),
     title,
@@ -39,13 +45,13 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       siteName: "Deepanshu Sharma",
-      images: [{ url: "/images/portfolio-preview.png", width: 1200, height: 630, alt: "Deepanshu Sharma portfolio preview" }],
+      images: [preview],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/images/portfolio-preview.png"],
+      images: [preview],
     },
     robots: { index: true, follow: true },
   };
