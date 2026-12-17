@@ -25,6 +25,8 @@
 .kicker svg { width: 20px; height: 20px; }
 .intro h1 { font: 700 clamp(64px, 6.45vw, 114px)/.87 Georgia, serif; letter-spacing: -.083em; margin: 0 0 22px; }
 .intro h1 em { display: inline-block; color: #ab3e2e; font-weight: 500; }
+.hatPerch { display: inline-block; }
+.intro .kicker { margin-bottom: clamp(30px, 3.1vw, 54px); }
 .role { margin: 0 0 9px; font: 700 clamp(15px, 1.25vw, 21px)/1.35 $font-body; letter-spacing: -.035em; }
 .bio { max-width: 41ch; margin: 0; font: 16px/1.62 $font-body; color: #3c4b46; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
@@ -51,7 +53,7 @@
 .navigator strong { font: italic bold 22px/1.2 Georgia, serif; }
 .navigator p { margin: 4px 0 0; font: 14px/1.4 $font-body; color: #4d564b; }
 .navigator button { margin-left: auto; color: #fff8de; background: #a53d2e; border-color: #853529; gap: 15px; }
-.keepsake { width: min(32vw, 320px); height: 235px; position: relative; flex: none; }
+.keepsake { width: min(32vw, 320px); position: relative; flex: none; }
 .harbour { max-width: 600px; }
 .returnMap { display: inline-block; margin-top: 18px; font: 13px $font-mono; border-bottom: 1px solid currentColor; }
 @media (max-width: 900px) and (min-width: 761px) { .bio { font-size: 14px; } .intro h1 { font-size: 68px; } .spreadInner { padding-left: 3vw; } }
@@ -74,7 +76,7 @@
   .navigator strong { font-size: 18px; }
   .navigator p { font-size: 13px; }
   .navigator button { grid-column: 2; margin: 4px 0 0; justify-self: start; padding: 9px 12px; }
-  .keepsake { width: 180px; height: 155px; }
+  .keepsake { width: min(100%, 280px); }
 }
 @media (prefers-reduced-motion: reduce) { .merry { animation: none; } }
 .chartLink { display: inline-flex; align-items: center; gap: 7px; font: 12px/1.5 $font-mono; color: var(--text-soft); margin-left: auto; white-space: nowrap; }

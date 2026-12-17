@@ -346,7 +346,7 @@ export default function Portfolio() {
           <div className={atlas.spreadInner}>
             <div className={atlas.intro}>
               <p className={atlas.kicker}><FiCompass aria-hidden="true" /> A ONE PIECE PORTFOLIO</p>
-              <h1 id="hero-title">My Grand<br /><em>Line.</em></h1>
+              <h1 id="hero-title"><span id="hat-perch" className={atlas.hatPerch}>My</span> Grand<br /><em>Line.</em></h1>
               <p className={atlas.role}>GenAI Engineer &amp; Full-Stack Developer</p>
               <p className={atlas.bio}>I’m Deepanshu. One Piece is my favorite adventure. On this map you’ll find a website builder that starts with a prompt, a chat app that cites its sources, and the full-stack systems behind them.</p>
               <div className={atlas.actions}><a href="#work">See my projects <FiArrowUpRight /></a><a href="/resume.pdf" download><FiDownload /> Résumé</a></div>

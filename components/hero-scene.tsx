@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import * as THREE from "three";
 import styles from "./portfolio.module.scss";
+import flight from "./straw-hat.module.scss";
 
 // Meridian from the rolled brim to the crown. UVs follow the surface distance
 // so the braided rows keep their spacing as the silhouette curves upward.
@@ -87,7 +89,84 @@ function makeHat(texture: THREE.Texture) {
 
 export default function HeroScene() {
   const stage = useRef<HTMLDivElement>(null);
+  const berth = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const hat = stage.current!;
+    const dock = berth.current!;
+    const perch = document.getElementById("hat-perch")!;
+    const stops = ["work", "capabilities", "background"].map(id => document.getElementById(id)!);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+
+    function position() {
+      frame = 0;
+      const box = dock.getBoundingClientRect();
+      const w = document.documentElement.clientWidth;
+      const h = window.innerHeight;
+      const dockX = box.left + box.width / 2;
+      const dockY = box.top + box.height / 2;
+      const cruiseY = h * .46;
+      const docked = reduced.matches ? box.top < h : dockY <= cruiseY;
+      let x = dockX, y = dockY, scale = 1, angle = 0;
+      if (!docked) {
+        const word = perch.getBoundingClientRect();
+        const scroll = Math.max(0, window.scrollY);
+        // Express the takeoff at the top of the document in viewport coordinates.
+        const tops = [cruiseY - scroll, ...stops.map(stop => stop.getBoundingClientRect().top)];
+        tops.push(dockY);
+        let leg = 0;
+        while (leg < tops.length - 2 && tops[leg + 1] <= cruiseY) leg++;
+        const t = Math.max(0, Math.min(1, (cruiseY - tops[leg]) / Math.max(1, tops[leg + 1] - tops[leg])));
+        const ease = t * t * (3 - 2 * t);
+        const arc = Math.sin(Math.PI * t);
+        const size = w <= 760 ? 96 : 148;
+        const margin = size * .52;
+        const right = w - margin;
+        const start = leg % 2 ? right : margin;
+        const landing = leg === stops.length;
+        const end = landing ? dockX : w - start;
+        x = start + (end - start) * ease;
+        y = cruiseY - arc * Math.min(h * .22, 180);
+        scale = size / box.width;
+        if (landing) scale += (1 - scale) * ease;
+        angle = arc * (leg % 2 ? 21 : -21);
+        if (leg === 0 || reduced.matches) {
+          const lift = reduced.matches ? 0 : ease;
+          const brimX = word.left + word.width * .44;
+          const brimY = word.top + word.height * .11 + (reduced.matches ? 0 : scroll);
+          const perchWidth = word.width * 1.3;
+          x = brimX + (right - brimX) * lift;
+          y = brimY + (cruiseY - brimY) * lift - (reduced.matches ? 0 : arc * Math.min(h * .12, 90));
+          scale = (perchWidth + (size - perchWidth) * lift) / box.width;
+          angle = -26 + 26 * lift;
+        }
+      }
+      hat.inert = !docked;
+      hat.style.pointerEvents = docked ? "auto" : "none";
+      hat.style.width = box.width + "px";
+      hat.style.height = box.height + "px";
+      hat.style.transform = `translate3d(${x - box.width / 2}px,${y - box.height / 2}px,0) scale(${scale}) rotate(${angle}deg)`;
+      hat.style.visibility = "visible";
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(position);
+    }
+    const resize = new ResizeObserver(schedule);
+    for (const element of [perch, ...stops, dock, document.body]) resize.observe(element);
+    position();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    reduced.addEventListener("change", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      reduced.removeEventListener("change", schedule);
+    };
+  }, []);
 
   useEffect(() => {
     const host = stage.current!;
@@ -198,14 +277,15 @@ export default function HeroScene() {
     };
   }, []);
 
-  return <figure className={styles.hatFigure}>
-    <div className={styles.hatStage} ref={stage} tabIndex={ready ? 0 : undefined} role="group"
+  return <figure className={flight.mount}>
+    <div className={flight.berth} ref={berth} />
+    {createPortal(<div className={flight.hat} ref={stage} tabIndex={ready ? 0 : undefined} role="group"
       aria-label={ready ? "3D straw hat. Drag or use the left and right arrow keys to rotate." : "Luffy’s straw hat"}>
       {!ready && <span className={styles.hatFallback} aria-hidden="true" />}
-    </div>
-    <figcaption className={styles.hatCaption}>
-      <div><small>ONE PIECE</small><strong>The Straw Hat</strong></div>
-      {ready && <span>↔ &nbsp; Drag to rotate</span>}
+    </div>, document.body)}
+    <figcaption className={flight.caption}>
+      <strong>The Straw Hat</strong>
+      {ready && <span>Drag to rotate</span>}
     </figcaption>
   </figure>;
 }
