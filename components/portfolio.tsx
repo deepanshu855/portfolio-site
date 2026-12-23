@@ -135,16 +135,21 @@ function ProjectArtwork({ kind }: { kind: Project["kind"] }) {
 }
 
 export default function Portfolio() {
+  const [gearFive, setGearFive] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const spread = useRef<HTMLElement>(null);
-  const [pastChart, setPastChart] = useState(false);
+  const contact = useRef<HTMLElement>(null);
+  const [showQuickLinks, setShowQuickLinks] = useState(false);
   useEffect(() => {
     const element = spread.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      setPastChart(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+    const lastStop = contact.current;
+    if (!element || !lastStop) return;
+    const observer = new IntersectionObserver(() => {
+      setShowQuickLinks(element.getBoundingClientRect().bottom <= 0 &&
+        lastStop.getBoundingClientRect().top > window.innerHeight);
     });
     observer.observe(element);
+    observer.observe(lastStop);
     return () => observer.disconnect();
   }, []);
   const preloader = useRef<HTMLDivElement>(null);
@@ -309,7 +314,7 @@ export default function Portfolio() {
   }, [selectedProject]);
 
   return (
-    <div id="top" className={`${styles.site} ${styles.lightTheme} ${log.logbook}`} data-theme="light" ref={root} onClick={handleInPageNavigation}>
+    <div id="top" className={`${styles.site} ${styles.lightTheme} ${log.logbook}`} data-theme={gearFive ? "gear-five" : "light"} ref={root} onClick={handleInPageNavigation}>
       {loading && <PortfolioLoader ref={preloader} />}
 
       <header className={log.masthead} onKeyDown={event => {
@@ -366,12 +371,26 @@ export default function Portfolio() {
               </a>)}
             </nav>
           </div>
+          <div className={atlas.crewDeck}>
           <div className={atlas.navigator}>
             <Image src="/images/nami.webp" alt="" width={55} height={55} />
             <div><strong>Nami, your navigator</strong><p role="status">{underway === null
               ? "Choose an island on the map, or sail all four with me."
               : `Next port, ${tourStops[underway].island}! I’ll show you ${tourStops[underway].title.toLowerCase()} when we dock.`}</p></div>
             <button type="button" ref={tourLauncher} onClick={() => sailTo(0)}>Start guided voyage <span>→</span></button>
+          </div>
+          <div className={atlas.captain}>
+            <div className={atlas.captainPortrait} aria-hidden="true">
+              <Image src="/images/crew-luffy.webp" alt="" fill sizes="104px" />
+              <Image src="/images/luffy-gear-five.webp" alt="" fill sizes="104px" className={atlas.awakenedPortrait} />
+            </div>
+            <div><strong>{gearFive ? "Gear 5 Luffy" : "Monkey D. Luffy"}</strong>
+              <button type="button" aria-label="Transform Luffy into Gear 5 and change the portfolio theme"
+                aria-pressed={gearFive} onClick={() => setGearFive(active => !active)}>
+                {gearFive ? "Return to normal" : "Transform to Gear 5"} <span aria-hidden="true">✦</span>
+              </button>
+            </div>
+          </div>
           </div>
         </section>
 
@@ -400,7 +419,7 @@ export default function Portfolio() {
               <article key={project.id} className={log.poster} data-reveal>
                 <div className={log.wanted} aria-hidden="true">Wanted</div>
                 <div className={log.portrait}>
-                  <Image src={crewPortraits[project.id]} alt="" fill sizes="(max-width: 620px) 95vw, (max-width: 1040px) 47vw, 32vw" />
+                  <Image src={gearFive && project.id === "banao" ? "/images/luffy-gear-five.webp" : crewPortraits[project.id]} alt="" fill sizes="(max-width: 620px) 95vw, (max-width: 1040px) 47vw, 32vw" />
                 </div>
                 <span className={log.category}>{project.category}</span>
                 <h3>{project.name}</h3>
@@ -460,16 +479,17 @@ export default function Portfolio() {
           </article>
         </section>
 
-        <section id="contact" className={styles.contactSection} aria-labelledby="contact-title">
+        <section id="contact" ref={contact} className={styles.contactSection} aria-labelledby="contact-title">
           <div className={atlas.keepsake}><HeroScene /></div>
-          <div className={atlas.harbour}><p className={styles.sectionLabel}>Dawn Island · Home port</p>
-          <h2 tabIndex={-1} id="contact-title"><Image className={log.snailSeal} src="/images/crew-snail.webp" width={55} height={55} alt="" /> Get in touch</h2>
-          <a className={styles.contactEmail} href={links.email}>{links.email.slice(7)} ↗</a>
-          <div className={styles.contactLinks}>
-            <a href="/resume.pdf" download>Download résumé ↓</a>
-            <a href={links.linkedin}>LinkedIn ↗</a><a href={links.github}>GitHub ↗</a>
-            <a href={links.leetcode}>LeetCode ↗</a><a href="tel:+919319276626">Call +91 93192 76266</a>
-          </div><a className={atlas.returnMap} href="#top">↑ Return to the map</a></div>
+          <div className={atlas.harbour}>
+            <p className={styles.sectionLabel}>Dawn Island · Home port</p>
+            <h2 tabIndex={-1} id="contact-title"><Image className={log.snailSeal} src="/images/crew-snail.webp" width={55} height={55} alt="" /> Get in touch</h2>
+            <a className={styles.contactEmail} href={links.email}>{links.email.slice(7)} ↗</a>
+            <div className={styles.contactLinks}>
+              <a href="/resume.pdf" download>Download résumé ↓</a>
+              <a href="tel:+919319276626">Call +91 93192 76266</a>
+            </div>
+          </div>
         </section>
       </main>
 
@@ -491,7 +511,7 @@ export default function Portfolio() {
         </div>
       </footer>
 
-      {pastChart && <div className={styles.fastTrack} aria-label="Recruiter quick links">
+      {showQuickLinks && <div className={styles.fastTrack} aria-label="Recruiter quick links">
         <a href="/resume.pdf" download title="Download résumé" aria-label="Download résumé">CV <ContactIcon name="download" /></a>
         <a href={links.github} target="_blank" rel="noreferrer" title="GitHub" aria-label="GitHub"><ContactIcon name="github" /></a>
         <a href={links.linkedin} target="_blank" rel="noreferrer" title="LinkedIn" aria-label="LinkedIn"><ContactIcon name="linkedin" /></a>

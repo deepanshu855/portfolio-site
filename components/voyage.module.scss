@@ -48,14 +48,40 @@
 .island b { font: 700 clamp(14px, 1.25vw, 23px)/1.15 Georgia, serif; }
 .island:hover, .island[data-current=true] { background: #fff9e7; outline-color: #ad4434; }
 .spread :focus-visible { outline: 3px solid #963a28; outline-offset: 4px; }
-.navigator { display: flex; align-items: center; gap: 14px; margin: 4px auto 24px; width: min(1440px, 89%); border-top: 3px double #998b6a; padding-top: 18px; }
+.crewDeck { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(20px, 3vw, 48px); margin: 4px auto 22px; width: min(1440px, 89%); border-top: 3px double #998b6a; padding-top: 16px; }
+.navigator { display: flex; align-items: center; gap: 14px; }
+.captain { display: flex; align-items: center; gap: 14px; padding-inline-start: clamp(16px, 2.5vw, 36px); border-inline-start: 1px solid #998b6a; }
+.captain strong { font: italic bold 22px/1.2 Georgia, serif; }
+.captainPortrait { position: relative; isolation: isolate; width: clamp(76px, 7vw, 104px); aspect-ratio: 1; flex: none; overflow: hidden; border-radius: 50%; border: 3px double #ac8956; }
+.captainPortrait img { object-fit: cover; object-position: center 35%; }
+.awakenedPortrait { opacity: 0; transform: scale(1.14); transition: opacity .35s, transform .5s ease-out; }
+.captain button { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 7px; min-height: 44px; border: 1px solid #45335d; border-radius: 3px; background: #49365e; color: #fff7ed; padding: 7px 13px; font: 600 13px $font-body; cursor: pointer; }
+.captain button:hover { background: #614878; }
+[data-theme="gear-five"] {
+  .awakenedPortrait { opacity: 1; transform: none; }
+  .spread { color: #faf5ff; background: radial-gradient(ellipse at 82% 20%, #6d57a0, transparent 52%), linear-gradient(120deg, #282340, #49416e); }
+  .spread::before { opacity: .12; mix-blend-mode: screen; }
+  .intro h1 em { color: #e6ccff; }
+  .bio, .kicker, .availability, .navigator p { color: #efe5fa; }
+  .availability i { background: #c5edb5; }
+  .actions a, .navigator button, .captain button { background: #efe3ff; border-color: #dccbf4; color: #392c53; }
+  .actions a:last-child { background: transparent; color: #fff5ff; }
+  .crewDeck, .captain { border-color: #b4a4c9; }
+  .island { background: #f8f1ff; border-color: #695780; outline-color: #dccbef; }
+  .island small { color: #63487b; }
+  .spread :focus-visible { outline-color: #e1bfff; }
+}
+@media (prefers-reduced-motion: reduce) { .awakenedPortrait { transition: none; } }
+@media (max-width: 1000px) {
+  .crewDeck { grid-template-columns: 1fr; gap: 14px; }
+  .captain { padding: 12px 0 0; border-inline-start: 0; border-top: 1px dashed #998b6a; }
+}
 .navigator img { border-radius: 50%; border: 2px solid #9b794e; }
 .navigator strong { font: italic bold 22px/1.2 Georgia, serif; }
 .navigator p { margin: 4px 0 0; font: 14px/1.4 $font-body; color: #4d564b; }
 .navigator button { margin-left: auto; color: #fff8de; background: #a53d2e; border-color: #853529; gap: 15px; }
 .keepsake { width: min(32vw, 320px); position: relative; flex: none; }
 .harbour { max-width: 600px; }
-.returnMap { display: inline-block; margin-top: 18px; font: 13px $font-mono; border-bottom: 1px solid currentColor; }
 @media (max-width: 900px) and (min-width: 761px) { .bio { font-size: 14px; } .intro h1 { font-size: 68px; } .spreadInner { padding-left: 3vw; } }
 @media (max-width: 760px) {
   .spreadInner { grid-template-columns: 1fr; padding: 24px 0 0; }
@@ -71,7 +97,8 @@
   .island { min-height: 40px; padding: 2px 7px; }
   .island small { letter-spacing: .06em; font-size: 8px; }
   .island b { font-size: 14px; }
-  .navigator { width: calc(100% - 36px); display: grid; grid-template-columns: 42px 1fr; gap: 6px 10px; margin: 12px auto 20px; padding-top: 12px; }
+  .crewDeck { width: calc(100% - 36px); margin: 12px auto 20px; padding-top: 12px; }
+  .navigator { display: grid; grid-template-columns: 42px 1fr; gap: 6px 10px; }
   .navigator img { width: 42px; height: 42px; }
   .navigator strong { font-size: 18px; }
   .navigator p { font-size: 13px; }

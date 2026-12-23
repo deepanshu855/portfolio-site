@@ -1472,6 +1472,11 @@
 .site .logBrand img { display: block; object-fit: contain; }
 .site .contactSection { flex-direction: row; gap: clamp(25px, 5vw, 80px); }
 .site .contactSection .contactEmail { display: inline-block; }
+.site[data-theme="gear-five"] {
+  .contactSection { background: linear-gradient(#f0e7f9df, #e9def4e8), url('/images/grand-line-chart.webp') center / cover; }
+  .tourPanel, .fastTrack { background: #f6eefb; border-color: #9782a7; }
+  .contactSection .sectionLabel { color: #6b487d; }
+}
 .site .contactSection .hatFigure { inset: 0; }
 .site .workSection, .site .capabilitiesSection, .site .backgroundSection { padding-top: clamp(55px, 7vw, 104px); }
 @media (max-width: 760px) { .site .contactSection { flex-direction: column; } }

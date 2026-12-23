@@ -209,6 +209,24 @@
 .imprint { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid #c9b78e55; padding-top: 4px; color: #d5d7c9; }
 .imprint small, .imprint a { font: 12px/1.4 $font-mono; }
 .imprint a { color: #f1d39d; }
+.logbook[data-theme="gear-five"] {
+  --text: #31283f; --text-soft: #51445e; --accent: #70478c; --line: #81709566;
+  background: linear-gradient(120deg, #fbf7fff2, #e5dcf5df), url("/images/grand-line-chart.webp") center top / 1280px auto repeat;
+  .masthead, .portIndex[data-open="true"], .manifest, .entryBar { background: #332c50; }
+  .portIndex small, .profileLinks svg, .imprint a { color: #e6cbff; }
+  .navCv, .manifest li a { background: #f7efff; color: #423350; }
+  .poster {
+    background: radial-gradient(ellipse at 48% 30%, #fffdffe8 12%, #eee6f6ee 65%, #d2bfdfed), url("/images/grand-line-chart.webp") center / cover;
+    border-color: #9982ac; box-shadow: inset 0 0 18px #82629b24, 1px 3px #a691b9;
+  }
+  .wanted, .poster h3, .skillLedger h3, .folio i { color: #42314f; }
+  .category, .entryIntro small, .entryBody h3 { color: #6a467d; }
+  .posterActions button, .entryLinks a:first-child { background: #57406f; border-color: #584268; }
+  .leaf, .workshop, .archive { background: #f7f1fc; border-color: #a58fb5; }
+  .workshopCover { background: #504566; }
+  .archive figure, .entryStack li { background: #e9deef; }
+  .colophon { background: linear-gradient(100deg, #332c50, #332c50dc), #332c50 url("/images/grand-line-chart.webp") right 68% / cover; }
+}
 @media (max-width: 1040px) { .bountyBoard { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
   .masthead { min-height: 62px; gap: 8px; padding: 6px 12px; }
